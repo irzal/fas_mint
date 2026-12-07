@@ -211,7 +211,7 @@ atas; setiap sub tahap disertai tes, termasuk kasus tepi.
 
 | Sub tahap | Isi | Status |
 |---|---|---|
-| 7a | Algoritma: buang state tak terjangkau, tandai pasangan ∈ F/∉ F (string pembeda λ), putaran penandaan (hanya memakai tanda putaran sebelumnya, dengan alasan dan string pembeda), partisi per putaran, kelas ekuivalen, DFA hasil (nama `[q1,q3]`, deteksi tabrakan nama), teks `.fa` hasil. Fungsi `minimizeDfa` di modul baru `src/minimizer.js` | belum |
+| 7a | Algoritma: buang state tak terjangkau, tandai pasangan ∈ F/∉ F (string pembeda λ), putaran penandaan (hanya memakai tanda putaran sebelumnya, dengan alasan dan string pembeda), partisi per putaran, kelas ekuivalen, DFA hasil (nama `[q1,q3]`, deteksi tabrakan nama), teks `.fa` hasil. Fungsi `minimizeDfa` di modul baru `src/minimizer.js` | selesai (tes `test/minimizer.test.js`, termasuk Contoh 2.14-2.16 dan Latihan 1 Linz) |
 | 7b | CLI: perintah `minimal <file> [hasil.fa]` (hasil bawaan `<nama>-min.fa`, tidak menimpa file), mencetak daftar state dibuang, tabel pasangan, partisi, pemetaan, dan tabel transisi hasil; fungsi bersama di `src/fas.js` | belum |
 | 7c | API dan web: `/api/konversi` dengan `arah: "minimal"`, tombol "Minimalkan DFA" (hanya mode DFA), tabel di tab asal, hasil dibuka di tab baru | belum |
 | 7d | Penyelesaian: contoh `.fa` DFA yang belum minimal, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | belum |

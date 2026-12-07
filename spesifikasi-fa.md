@@ -465,7 +465,8 @@ terlihat.
    pasangan yang ditandai di putaran n punya string pembeda
    w = a · w(δ(p, a), δ(q, a)) sepanjang n, dan w itu ditampilkan. Putaran
    berhenti jika tidak ada tanda baru; putaran terakhir itu ikut ditampilkan
-   ("tidak ada tanda baru").
+   ("tidak ada tanda baru"). Putaran hanya dijalankan jika Σ tidak kosong dan
+   masih ada pasangan yang belum ditandai.
 4. **Kelas ekuivalen**: pasangan yang tidak pernah ditandai tak dapat
    dibedakan dan digabung (reduce langkah 1).
 5. **DFA hasil** (reduce langkah 2-5): satu state per kelas; δ̂(X, a) = kelas
