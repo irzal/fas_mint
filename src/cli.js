@@ -10,6 +10,8 @@
 //       konversi NFA -> DFA (konstruksi subset, bagian 9.1)
 //   node src/cli.js ke-nfa <file.fa|file.dfa> [hasil.fa] [--buang-dead-state]
 //       konversi DFA -> NFA (bagian 9.2)
+//   node src/cli.js minimal <file.fa|file.dfa> [hasil.fa]
+//       minimalisasi DFA, prosedur mark dan reduce Linz (bagian 9.5)
 //
 // Kode keluar: 0 jika berhasil (simulasi DITERIMA atau DITOLAK, atau
 // konversi selesai), 1 jika ada kesalahan.
@@ -25,6 +27,7 @@ const PEMAKAIAN = [
   '  node src/cli.js <file.fa|file.dfa> [string-input] [--pohon]',
   '  node src/cli.js ke-dfa <file.fa> [hasil.fa]',
   '  node src/cli.js ke-nfa <file.fa|file.dfa> [hasil.fa] [--buang-dead-state]',
+  '  node src/cli.js minimal <file.fa|file.dfa> [hasil.fa]',
 ];
 
 // ---------- pembantu tampilan ----------
@@ -225,7 +228,7 @@ function konversiDariFile(file, arah, opsi, out, err) {
     k = konversiFa(teks, format, undefined, arah, opsi);
   } catch (e) {
     // Jenis yang tidak sesuai arah disebut bersama nama filenya.
-    err(e.message.startsWith('automata ini sudah') ? `file '${file}': ${e.message}` : e.message);
+    err(e.message.startsWith('automata ini ') ? `file '${file}': ${e.message}` : e.message);
     return null;
   }
   if (k.errors.length > 0) {
@@ -286,6 +289,99 @@ function perintahKeNfa(file, fileHasil, buangDead, out, err) {
   return simpanHasil(tujuan, k.text, out, err) ? 0 : 1;
 }
 
+// Kelas/partisi untuk dibaca manusia: {q0}, {q1, q3}, {q2}
+const teksPartisi = (kelas) => kelas.map((k) => `{${k.join(', ')}}`).join(', ');
+
+// String pembeda: deretan simbol; kosong = λ (Linz memakai λ untuk string kosong).
+const teksPembeda = (w) => (w.length === 0 ? 'λ' : w.join(''));
+
+/**
+ * Baris tabel pasangan (bagian 9.5): pasangan, kapan ditandai, alasan,
+ * string pembeda.
+ * @param {import("./minimizer").Pasangan} x
+ * @param {Set<string>} F
+ * @returns {string[]}
+ */
+function barisPasangan(x, F) {
+  const pasangan = `(${x.p}, ${x.q})`;
+  if (x.markedAt === null) return [pasangan, '-', 'tak dapat dibedakan', '-'];
+  if (x.markedAt === 0) {
+    // Langkah 2: satu state ∈ F, yang lain ∉ F.
+    const [masuk, keluar] = F.has(x.p) ? [x.p, x.q] : [x.q, x.p];
+    return [pasangan, 'langkah 2', `${masuk} ∈ F, ${keluar} ∉ F`, 'λ'];
+  }
+  const r = x.reason;
+  return [
+    pasangan,
+    `putaran ${x.markedAt}`,
+    `δ(${x.p}, ${r.symbol}) = ${r.pa}, δ(${x.q}, ${r.symbol}) = ${r.qa}, (${r.pa}, ${r.qa}) sudah ditandai`,
+    teksPembeda(x.witness),
+  ];
+}
+
+function perintahMinimal(file, fileHasil, out, err) {
+  const tujuan = fileHasil || namaHasilBawaan(file, 'min');
+  if (hasilSudahAda(tujuan, err)) return 1;
+  const konversi = konversiDariFile(file, 'minimal', {}, out, err);
+  if (!konversi) return 1;
+  const k = konversi.hasil;
+  const F = new Set(konversi.automaton.accept);
+
+  out('Minimalisasi DFA (Linz 2016, bagian 2.4: prosedur mark dan reduce)');
+  out('');
+  out(
+    k.removedStates.length > 0
+      ? `Langkah 1: buang state tak terjangkau: ${k.removedStates.join(', ')}`
+      : 'Langkah 1: buang state tak terjangkau: tidak ada'
+  );
+  out('Langkah 2: tandai pasangan dengan satu state ∈ F dan yang lain ∉ F');
+  out(`  Partisi: ${teksPartisi(k.initialPartition)}`);
+  out('Langkah 3: putaran penandaan');
+  if (k.passes.length === 0) {
+    // Σ kosong tidak perlu pesan sendiri: tanpa simbol hanya q₀ yang
+    // terjangkau, jadi tinggal satu state.
+    out(
+      k.pairs.length === 0
+        ? '  tidak ada putaran (hanya satu state)'
+        : '  tidak ada putaran (semua pasangan sudah ditandai)'
+    );
+  }
+  for (const p of k.passes) {
+    if (p.marked.length === 0) {
+      out(`  Putaran ${p.number}: tidak ada tanda baru, selesai`);
+    } else {
+      out(`  Putaran ${p.number}: ditandai ${p.marked.map((x) => `(${x.p}, ${x.q})`).join(', ')}`);
+      out(`    Partisi: ${teksPartisi(p.partition)}`);
+    }
+  }
+  out('');
+  if (k.pairs.length > 0) {
+    out('Tabel pasangan:');
+    const baris = k.pairs.map((x) => barisPasangan(x, F));
+    for (const b of tabelTeks(['Pasangan', 'Ditandai', 'Alasan', 'String pembeda'], baris)) out(b);
+    out('');
+  }
+  out(`Langkah 4: kelas ekuivalen (tak dapat dibedakan): ${teksPartisi(k.table.map((r) => r.states))}`);
+  out('');
+  out('Pemetaan state:');
+  const peta = k.mapping.map((m) => [m.state, m.toName ?? '(dibuang: tak terjangkau)']);
+  for (const b of tabelTeks(['State lama', 'State hasil'], peta)) out(b);
+  out('');
+  out('Langkah 5: tabel transisi DFA minimal (→ state awal, * state akhir):');
+  const ringkas = k.table.map((r) => [
+    (r.isStart ? '→' : ' ') + (r.isAccept ? '*' : ' ') + ' ' + r.name,
+    ...r.transitions.map((t) => t.toName),
+  ]);
+  for (const b of tabelTeks(['State', ...k.dfa.alphabet], ringkas)) out(b);
+  out('');
+  if (k.alreadyMinimal) {
+    out('DFA sudah minimal: tidak ada state yang dibuang maupun digabung.');
+  } else {
+    out(`Jumlah state: ${new Set(konversi.automaton.states).size} -> ${k.table.length}`);
+  }
+  return simpanHasil(tujuan, k.text, out, err) ? 0 : 1;
+}
+
 /**
  * @param {string[]} argv argumen setelah nama skrip
  * @param {{ out?: (teks: string) => void, err?: (teks: string) => void }} [io]
@@ -309,6 +405,15 @@ function main(argv, io = {}) {
     return pertama === 'ke-dfa'
       ? perintahKeDfa(file, fileHasil, out, err)
       : perintahKeNfa(file, fileHasil, buangDead, out, err);
+  }
+
+  if (pertama === 'minimal') {
+    if (sisa.length < 1 || sisa.length > 2 || sisa.some((a) => a.startsWith('--'))) {
+      for (const b of PEMAKAIAN) out(b);
+      return 1;
+    }
+    const [file, fileHasil] = sisa;
+    return perintahMinimal(file, fileHasil, out, err);
   }
 
   const cetakPohon = sisa.includes('--pohon');

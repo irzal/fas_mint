@@ -22,10 +22,11 @@ ekstensi dan baris `type:`:
 node src/cli.js <file.fa|file.dfa> [string-input] [--pohon] # jalankan string (kosong = ε); --pohon: pohon komputasi NFA
 node src/cli.js ke-dfa <file.fa> [hasil.fa]                # NFA -> DFA, cetak tabel langkah
 node src/cli.js ke-nfa <file.fa|file.dfa> [hasil.fa] [--buang-dead-state]   # DFA -> NFA
+node src/cli.js minimal <file.fa|file.dfa> [hasil.fa]       # minimalisasi DFA (Linz 2.4), cetak langkah
 ```
 
-Tanpa nama file hasil, konversi menulis `<nama>-dfa.fa` atau `<nama>-nfa.fa`
-di folder yang sama. File yang sudah ada tidak pernah ditimpa.
+Tanpa nama file hasil, konversi menulis `<nama>-dfa.fa` atau `<nama>-nfa.fa`,
+dan minimalisasi menulis `<nama>-min.fa`, di folder yang sama. File yang sudah ada tidak pernah ditimpa.
 
 ## Memakai halaman web
 
@@ -212,7 +213,7 @@ atas; setiap sub tahap disertai tes, termasuk kasus tepi.
 | Sub tahap | Isi | Status |
 |---|---|---|
 | 7a | Algoritma: buang state tak terjangkau, tandai pasangan ∈ F/∉ F (string pembeda λ), putaran penandaan (hanya memakai tanda putaran sebelumnya, dengan alasan dan string pembeda), partisi per putaran, kelas ekuivalen, DFA hasil (nama `[q1,q3]`, deteksi tabrakan nama), teks `.fa` hasil. Fungsi `minimizeDfa` di modul baru `src/minimizer.js` | selesai (tes `test/minimizer.test.js`, termasuk Contoh 2.14-2.16 dan Latihan 1 Linz) |
-| 7b | CLI: perintah `minimal <file> [hasil.fa]` (hasil bawaan `<nama>-min.fa`, tidak menimpa file), mencetak daftar state dibuang, tabel pasangan, partisi, pemetaan, dan tabel transisi hasil; fungsi bersama di `src/fas.js` | belum |
+| 7b | CLI: perintah `minimal <file> [hasil.fa]` (hasil bawaan `<nama>-min.fa`, tidak menimpa file), mencetak daftar state dibuang, tabel pasangan, partisi, pemetaan, dan tabel transisi hasil; fungsi bersama di `src/fas.js` (`konversiFa` arah `minimal`) | selesai (tes `test/cli-minimal.test.js`) |
 | 7c | API dan web: `/api/konversi` dengan `arah: "minimal"`, tombol "Minimalkan DFA" (hanya mode DFA), tabel di tab asal, hasil dibuka di tab baru | belum |
 | 7d | Penyelesaian: contoh `.fa` DFA yang belum minimal, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | belum |
 

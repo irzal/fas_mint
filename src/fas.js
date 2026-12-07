@@ -6,6 +6,7 @@ const { parseDfa, parseFa } = require('./parser');
 const { validateDfa, warnDfa, validateNfa, warnNfa } = require('./validator');
 const { simulate, simulateNfa, pohonKomputasi } = require('./simulator');
 const { nfaToDfa, dfaToNfa } = require('./converter');
+const { minimizeDfa } = require('./minimizer');
 
 /**
  * Parse, validasi, lalu (jika valid) jalankan simulasi.
@@ -135,11 +136,12 @@ function analisisFa(teks, format, jenis) {
  * konversi jika jenisnya sesuai dan automata valid.
  *   arah 'ke-dfa': NFA -> DFA (konstruksi subset), hasil nfaToDfa
  *   arah 'ke-nfa': DFA -> NFA, hasil dfaToNfa
+ *   arah 'minimal': DFA -> DFA minimal (bagian 9.5), hasil minimizeDfa
  *
  * @param {string} teks
  * @param {'fa'|'dfa'} format
  * @param {'DFA'|'NFA'|undefined} jenis jenis dari luar teks (lihat parseFa, opsi.type)
- * @param {'ke-dfa'|'ke-nfa'} arah
+ * @param {'ke-dfa'|'ke-nfa'|'minimal'} arah
  * @param {{ buangDeadState?: boolean }} [opsi] hanya untuk 'ke-nfa'
  * @returns {{ type: 'DFA'|'NFA', errors: string[], automaton: object, hasil: object|null }}
  *   automaton = automata asal (hasil parse); hasil null jika automata belum valid (lihat errors)
@@ -147,7 +149,7 @@ function analisisFa(teks, format, jenis) {
  *   arah, atau konversi gagal (mis. tabrakan nama)
  */
 function konversiFa(teks, format, jenis, arah, opsi = {}) {
-  if (arah !== 'ke-dfa' && arah !== 'ke-nfa') throw new Error(`arah konversi '${arah}' tidak dikenal`);
+  if (!['ke-dfa', 'ke-nfa', 'minimal'].includes(arah)) throw new Error(`arah konversi '${arah}' tidak dikenal`);
   const h = periksaFa(teks, format, jenis);
   if (arah === 'ke-dfa' && h.type !== 'NFA') {
     throw new Error('automata ini sudah DFA; konversi NFA -> DFA hanya untuk NFA');
@@ -155,9 +157,14 @@ function konversiFa(teks, format, jenis, arah, opsi = {}) {
   if (arah === 'ke-nfa' && h.type !== 'DFA') {
     throw new Error('automata ini sudah NFA; konversi DFA -> NFA hanya untuk DFA');
   }
+  if (arah === 'minimal' && h.type !== 'DFA') {
+    throw new Error('automata ini NFA; minimalisasi hanya untuk DFA, konversi dulu NFA -> DFA');
+  }
   if (h.errors.length > 0) return { type: h.type, errors: h.errors, automaton: h.automaton, hasil: null };
-  const hasil =
-    arah === 'ke-dfa' ? nfaToDfa(h.automaton) : dfaToNfa(h.automaton, { removeDeadStates: Boolean(opsi.buangDeadState) });
+  let hasil;
+  if (arah === 'ke-dfa') hasil = nfaToDfa(h.automaton);
+  else if (arah === 'ke-nfa') hasil = dfaToNfa(h.automaton, { removeDeadStates: Boolean(opsi.buangDeadState) });
+  else hasil = minimizeDfa(h.automaton);
   return { type: h.type, errors: [], automaton: h.automaton, hasil };
 }
 
