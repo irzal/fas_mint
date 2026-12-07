@@ -203,11 +203,25 @@ CLI dan web.
 | 6j | Web, konversi: menu konversi kedua arah, tabel langkah/pemetaan; hasil dibuka sebagai dokumen baru di tab browser baru. API `/api/konversi`, fungsi `konversiFa` di `src/fas.js` | selesai (tes di `test/server-fa.test.js`; dicoba di Chromium, lebar 1000 dan 375 px) |
 | 6k | Penyelesaian: konfirmasi sebelum mengganti dokumen yang berubah, lingkaran untuk nama state panjang (jarak antar state ikut diperbesar), ringkasan hasil untuk pembaca layar, README, contoh lama tetap jalan | selesai (tes `test/kompatibilitas.test.js` dan tambahan di `test/gambar.test.js`; dicoba di Chromium) |
 
+## Rencana tahap 7 (minimalisasi DFA)
+
+Acuan: [`spesifikasi-fa.md`](spesifikasi-fa.md) bagian 9.5, mengikuti
+Linz (2016) bagian 2.4 (prosedur mark dan reduce). Urutan dikerjakan dari
+atas; setiap sub tahap disertai tes, termasuk kasus tepi.
+
+| Sub tahap | Isi | Status |
+|---|---|---|
+| 7a | Algoritma: buang state tak terjangkau, tandai pasangan ∈ F/∉ F (string pembeda λ), putaran penandaan (hanya memakai tanda putaran sebelumnya, dengan alasan dan string pembeda), partisi per putaran, kelas ekuivalen, DFA hasil (nama `[q1,q3]`, deteksi tabrakan nama), teks `.fa` hasil. Fungsi `minimizeDfa` di modul baru `src/minimizer.js` | belum |
+| 7b | CLI: perintah `minimal <file> [hasil.fa]` (hasil bawaan `<nama>-min.fa`, tidak menimpa file), mencetak daftar state dibuang, tabel pasangan, partisi, pemetaan, dan tabel transisi hasil; fungsi bersama di `src/fas.js` | belum |
+| 7c | API dan web: `/api/konversi` dengan `arah: "minimal"`, tombol "Minimalkan DFA" (hanya mode DFA), tabel di tab asal, hasil dibuka di tab baru | belum |
+| 7d | Penyelesaian: contoh `.fa` DFA yang belum minimal, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | belum |
+
 ## Status
 
 - Tahap 1-5 (DFA, format `.dfa`, CLI, web) selesai.
 - Tahap 6 (format `.fa`, NFA dengan ε, konversi NFA <-> DFA di CLI dan web)
   selesai. Format `.dfa` lama tetap didukung tanpa perubahan.
+- Tahap 7 (minimalisasi DFA) direncanakan; rincian di tabel di atas.
 - Yang masih "nanti" ada di tabel tahap 5 (konfigurasi gambar graf di file
   terpisah, simpan per pengguna di server). Gagasan jangka panjang dicatat
   di spesifikasi bagian 11.

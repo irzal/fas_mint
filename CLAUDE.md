@@ -10,10 +10,11 @@ Tahap pengembangan (dikerjakan berurutan):
 4. Antarmuka CLI (selesai)
 5. Antarmuka web (visualisasi diagram state) (selesai)
 6. Format `.fa`, NFA (dengan ε), dan konversi NFA <-> DFA di CLI dan web (selesai; rincian sub tahap di `README.md`)
+7. Minimalisasi DFA mengikuti Linz (2016) bagian 2.4 (direncanakan; acuan `spesifikasi-fa.md` bagian 9.5, sub tahap di `README.md`)
 
 ## Lokasi kode
 Seluruh kode project ada di folder ini (folder yang berisi `CLAUDE.md` ini):
-- `src/` modul `parser`, `validator`, `simulator`, `converter` (konversi NFA <-> DFA), `cli`, dan `web/server.js`
+- `src/` modul `parser`, `validator`, `simulator`, `converter` (konversi NFA <-> DFA), `minimizer` (minimalisasi DFA, tahap 7), `cli`, dan `web/server.js`
 - `public/` file antarmuka web
 - `test/` tes (`node --test`)
 - `contoh/` contoh file `.dfa`

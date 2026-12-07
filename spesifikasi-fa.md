@@ -10,6 +10,7 @@ sebelum mengubah kode.
 - Bagian 1-7: DFA dan format `.dfa`. Diimplementasikan di tahap 1-5.
 - Bagian 8-10: format `.fa`, NFA, konversi, dan halaman web untuk keduanya.
   Diimplementasikan di tahap 6.
+- Bagian 9.5: minimalisasi DFA. Direncanakan di tahap 7.
 - Bagian 11-13: rencana lain, riwayat keputusan, pertanyaan terbuka.
 
 ---
@@ -427,6 +428,97 @@ mengganti format DFA bukan konversi:
 - CLI hanya menerima file berekstensi `.fa` atau `.dfa`, karena ekstensi
   menentukan cara membaca (bagian 8.1).
 
+### 9.5 Minimalisasi DFA (tahap 7)
+
+Acuan: Peter Linz, *An Introduction to Formal Languages and Automata*
+(2016), bagian 2.4: Definisi 2.8, prosedur **mark** (Teorema 2.3) dan
+prosedur **reduce** (Teorema 2.4). Minimalisasi bukan konversi jenis: masukan
+dan hasilnya sama-sama DFA. Hasilnya dokumen `.fa` berisi `type: DFA`.
+
+**Istilah** (Definisi 2.8). State p dan q **dapat dibedakan**
+(*distinguishable*) jika ada string w dengan δ*(p, w) ∈ F dan δ*(q, w) ∉ F,
+atau sebaliknya; w disebut **string pembeda**. Jika tidak ada string seperti
+itu, p dan q **tak dapat dibedakan** (*indistinguishable*). Relasi "tak
+dapat dibedakan" adalah relasi ekuivalen, jadi state terbagi menjadi
+**kelas ekuivalen**.
+
+**Masukan.** Hanya DFA yang valid (V1-V6b), dari `.fa` ber-`type: DFA` maupun
+`.dfa`. δ yang total (V6) memang disyaratkan prosedur mark. NFA ditolak
+dengan pesan yang menyarankan konversi NFA -> DFA lebih dulu (bagian 9.1);
+alur NFA -> DFA -> DFA minimal dikerjakan dua langkah supaya masing-masing
+terlihat.
+
+**Langkah-langkah** (mengikuti urutan prosedur mark dan reduce):
+
+1. **Buang state tak terjangkau** dari q₀ (mark langkah 1). State yang dibuang
+   disebutkan. (Berbeda dengan W1 dan konversi DFA -> NFA yang tidak membuang
+   otomatis: di sini membuangnya adalah bagian dari algoritma.)
+2. **Tandai pasangan (p, q) dengan satu state ∈ F dan yang lain ∉ F**
+   (mark langkah 2). String pembedanya λ.
+3. **Putaran penandaan** (mark langkah 3). Di putaran ke-n, pasangan (p, q)
+   yang belum ditandai diperiksa untuk setiap a ∈ Σ: jika (δ(p, a), δ(q, a))
+   sudah ditandai **sebelum putaran ini**, (p, q) ditandai. Pasangan yang baru
+   ditandai di putaran yang sama baru dipakai di putaran berikutnya, supaya
+   hasil tampilan tidak bergantung pada urutan pemeriksaan. Ini sesuai dengan
+   bukti Teorema 2.3: sesudah putaran ke-n, semua pasangan yang dapat
+   dibedakan oleh string sepanjang ≤ n sudah ditandai. Akibatnya setiap
+   pasangan yang ditandai di putaran n punya string pembeda
+   w = a · w(δ(p, a), δ(q, a)) sepanjang n, dan w itu ditampilkan. Putaran
+   berhenti jika tidak ada tanda baru; putaran terakhir itu ikut ditampilkan
+   ("tidak ada tanda baru").
+4. **Kelas ekuivalen**: pasangan yang tidak pernah ditandai tak dapat
+   dibedakan dan digabung (reduce langkah 1).
+5. **DFA hasil** (reduce langkah 2-5): satu state per kelas; δ̂(X, a) = kelas
+   yang memuat δ(p, a) untuk p di X (sama untuk setiap p di X); state awal =
+   kelas yang memuat q₀; state akhir = kelas yang memuat state ∈ F.
+
+**Nama state hasil.** Kelas berisi satu state memakai nama state itu
+(`q0`, bukan `[q0]`). Kelas berisi lebih dari satu state memakai kurung siku
+seperti hasil konstruksi subset (bagian 9.1): `[q1,q3]`, nama dipisah koma
+tanpa spasi, urutan mengikuti baris `states:`. Label indeks gaya Linz
+(`13`) tidak dipakai karena ambigu untuk nama bebas (`113` bisa berarti
+{q1, q13} atau {q11, q3}). Tabrakan nama (misalnya DFA asal sudah punya state
+bernama `[q1,q3]`) dilaporkan sebagai error. Urutan state hasil mengikuti
+anggota pertama tiap kelas di baris `states:`.
+
+**Teks hasil** memuat komentar yang menyebut state tak terjangkau yang dibuang
+dan kelas yang digabung. Jika DFA sudah minimal (tidak ada yang dibuang
+maupun digabung), hasilnya sama dengan DFA asal dan diberi keterangan
+"DFA sudah minimal".
+
+**Tampilan** (di halaman web dan di CLI):
+- daftar state tak terjangkau yang dibuang;
+- tabel pasangan: satu baris per pasangan (urutan mengikuti `states:`), berisi
+  kapan ditandai (langkah 2, putaran ke-n, atau tidak pernah), alasannya
+  (mis. `δ(q0, 0) = q1, δ(q1, 0) = q2, (q1, q2) sudah ditandai`), dan string
+  pembeda w;
+- partisi sesudah langkah 2 dan sesudah setiap putaran, mis.
+  `{q0, q1, q3}, {q2, q4}` lalu `{q0}, {q1, q3}, {q2}, {q4}` (bentuk Contoh
+  2.15);
+- tabel pemetaan state lama -> state hasil, dan tabel transisi DFA hasil
+  (dengan tanda → dan *).
+
+**Kasus tepi.** Σ kosong: tidak ada putaran, kelas hanya ditentukan F.
+F kosong atau semua state ∈ F: semua state terjangkau tak dapat dibedakan,
+hasilnya satu state. DFA satu state: sudah minimal.
+
+**CLI**: `minimal <file.fa|file.dfa> [hasil.fa]`. Tanpa nama file hasil:
+`<nama>-min.fa` di folder yang sama. Aturan lain sama dengan bagian 9.4
+(tidak menimpa file, hanya `.fa`/`.dfa`). CLI mencetak tampilan di atas.
+
+**Web**: tombol "Minimalkan DFA", hanya aktif di mode DFA. Tabel tampil di tab
+asal, DFA hasil dibuka sebagai dokumen baru di tab browser baru (sama dengan
+hasil konversi, bagian 10). API: `/api/konversi` dengan `arah: "minimal"`.
+
+**Tes** memakai contoh dari buku (ditulis ulang sebagai teks `.fa` kecil di
+`test/`, dengan rujukan): Contoh 2.14 (Gambar 2.17a -> 2.17b, termasuk q5 tak
+terjangkau), Contoh 2.15/2.16 (Gambar 2.18 -> 2.19, hasil `q0`, `[q1,q3]`,
+`q2`, `q4`), dan Latihan 1 (diperiksa dengan uji bahasa). Catatan: teks
+Contoh 2.15 menulis δ(q2, 0) = q3, sedangkan Gambar 2.18 dan 2.19
+menunjukkan δ(q2, 0) = q1; tes mengikuti gambar (kesimpulannya sama karena
+q1 dan q3 sekelas). Ditambah uji properti: bahasa hasil sama dengan bahasa
+DFA asal, dan minimalisasi kedua kalinya tidak mengubah apa pun.
+
 ## 10. Halaman web untuk DFA dan NFA (tahap 6)
 
 Aturan CLI tidak berubah: file `.fa` dibaca menurut baris `type:` di
@@ -552,7 +644,8 @@ tandingan). Kemampuan yang diharapkan:
 
 Catatan: NFA (dengan ε) dan konversi NFA <-> DFA sudah ada sejak tahap 6.
 Kemampuan ini masih memerlukan modul baru, antara lain regex (dan konversi
-regex <-> NFA), uji ekuivalensi bahasa dua automata, dan minimalisasi DFA.
+regex <-> NFA) dan uji ekuivalensi bahasa dua automata. Minimalisasi DFA
+direncanakan di tahap 7 (bagian 9.5).
 Untuk pumping lemma, Tutor AI lebih cocok sebagai pembimbing langkah
 (memilih string, membagi xyz, memeriksa tiap kasus) daripada pembuktian
 otomatis, karena pembuktian umumnya tidak bisa diotomatiskan.
@@ -569,6 +662,7 @@ adalah bagian 12 ini.
 
 | Tanggal | Keputusan | Alasan |
 |---------|-----------|--------|
+| 2026-12-08 | Minimalisasi DFA sebagai tahap 7 (bagian 9.5), mengikuti Linz (2016) bagian 2.4: prosedur mark (buang state tak terjangkau, tandai pasangan ∈ F/∉ F, putaran penandaan) dan reduce. Hanya untuk DFA valid; NFA dikonversi dulu. Setiap putaran hanya memakai tanda dari putaran sebelumnya; setiap pasangan yang ditandai diberi string pembeda; partisi ditampilkan sesudah tiap putaran. Nama kelas `[q1,q3]`, kelas satu anggota memakai nama aslinya. Hasil `.fa` `type: DFA` di tab baru; CLI `minimal`, hasil `<nama>-min.fa` | Buku yang dipakai di kelas; putaran sesuai bukti Teorema 2.3 dan hasilnya tidak bergantung urutan; string pembeda menjelaskan Definisi 2.8; partisi sama dengan bentuk Contoh 2.15; label indeks gaya Linz ambigu untuk nama bebas |
 | 2026-11-25 | Kotak definisi di halaman web tanpa word wrap: satu baris di layar = satu baris di file, baris panjang digulir ke samping. Komentar templat NFA dipendekkan menjadi `# ε boleh ditulis λ, eps, lam` | Lanjutan baris (terutama komentar) tidak tampak seperti baris baru; nomor baris di pesan error cocok dengan yang terlihat; komentar muat di layar HP |
 | 2026-11-25 | Templat dokumen baru (bagian 10): "DFA baru" menjadikan q0 juga state akhir (`accept: q0`); "NFA baru" (juga dokumen awal halaman) berisi `states: q0 q1`, `accept: q0`, `q0 0 -> {q0, q1}` dan `q0 ε -> q1` dengan komentar bahwa ε boleh ditulis λ, eps, atau lam. Mengganti templat di baris 2026-11-23 | Templat NFA langsung memperlihatkan cara menulis transisi ke banyak state dan ε-transisi; teks memakai ε seperti diagram dan tabel jejak, sementara alternatif λ tetap diberitahukan; kedua templat langsung punya state akhir |
 | 2026-11-25 | Tata letak melingkar: state awal q₀ di titik paling kiri lingkaran (sumbu x negatif, sudut 180°), state lain menyusul searah jarum jam (naik ke atas lalu ke kanan); sebelumnya q₀ di puncak | Panah masuk q₀ datang dari kiri, jadi tidak melintasi lingkaran; diagram terbaca dari kiri seperti tata letak berlapis |
