@@ -226,23 +226,33 @@ atas; setiap sub tahap disertai tes, termasuk kasus tepi.
 | 7c | API dan web: `/api/konversi` dengan `arah: "minimal"`, tombol "Minimalkan DFA" (hanya mode DFA), tabel di tab asal, hasil dibuka di tab baru. Teks langkah dan alasan di `public/minimalisasi.js`, dipakai bersama CLI | selesai (tes `test/server-minimal.test.js`; dicoba di Chromium, lebar 1000, 375, dan 320 px) |
 | 7d | Penyelesaian: contoh `contoh/dfa-belum-minimal.fa`, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | selesai (tes di `test/contoh-fa.test.js`; dicoba di Chromium) |
 
-## Rencana tahap 8 (konversi NFA <-> regex, belum dikerjakan)
+## Rencana tahap 8 (daftar string L, belum dikerjakan)
 
-Acuan: [`spesifikasi-fa.md`](spesifikasi-fa.md) bagian 11 (tahap 8) dan
+Acuan: [`spesifikasi-fa.md`](spesifikasi-fa.md) bagian 11 ("Peragaan
+pembuatan DFA/NFA"). Menampilkan string yang diterima dan yang ditolak
+automata sampai panjang n, di CLI dan web. Rincian (batas n, batas jumlah
+string, tampilan) dibahas saat sub tahap disusun.
+
+## Rencana tahap 9 (regex dan konversi NFA <-> regex, belum dikerjakan)
+
+Semula tahap 8. Acuan: [`spesifikasi-fa.md`](spesifikasi-fa.md) bagian 11 (tahap 9) dan
 pertanyaan terbuka di bagian 13; Linz (2016) bab 3 dan Hopcroft-Motwani-Ullman
 bab 3. Sudah diputuskan: notasi regex (gabungan `+` atau `|`, konkatenasi
 berdampingan atau `·`/`.`, `*`, string kosong `λ`/`ε`/`lam`/`eps`, himpunan
 kosong `∅`/`{}`), pilihan gaya buku Linz/Hopcroft, konstruksi kedua arah, dan
-aturan penyederhanaan; rincian lain dibahas sebelum dikerjakan.
+aturan penyederhanaan, simbol satu karakter, dokumen `.re` (`alphabet:` boleh
+kosong, `regex:`), peragaan regex (pohon, uraian L(r), daftar string, uji
+string); rincian lain dibahas sebelum dikerjakan.
 
 | Sub tahap | Isi | Status |
 |---|---|---|
-| 8a | Parser regex: notasi di atas, prioritas `*` > konkatenasi > gabungan, pesan error dengan posisi | belum |
-| 8b | Regex -> NFA, gaya Linz (Teorema 3.1) dan gaya Hopcroft (Teorema 3.7), langkah per sub-ekspresi, hasil `.fa` `type: NFA` | belum |
-| 8c | NFA -> regex dengan eliminasi state, gaya Linz (*nfa-to-rex*) dan gaya Hopcroft (per state akhir), urutan eliminasi bisa dipilih, penyederhanaan dengan kolom "langsung substitusi"/"disederhanakan" | belum |
-| 8d | CLI | belum |
-| 8e | API dan web | belum |
-| 8f | Penyelesaian: contoh, README, spesifikasi, dicoba di Chromium | belum |
+| 9a | Dokumen `.re` dan parser regex: notasi di atas, prioritas `*` > konkatenasi > gabungan, pesan error dengan posisi | belum |
+| 9b | Peragaan regex: pohon pengelompokan, uraian L(r) (Definisi 3.2 Linz), daftar string L(r), uji string | belum |
+| 9c | Regex -> NFA, gaya Linz (Teorema 3.1) dan gaya Hopcroft (Teorema 3.7), langkah per sub-ekspresi, hasil `.fa` `type: NFA` | belum |
+| 9d | NFA -> regex dengan eliminasi state, gaya Linz (*nfa-to-rex*) dan gaya Hopcroft (per state akhir), urutan eliminasi bisa dipilih, penyederhanaan dengan kolom "langsung substitusi"/"disederhanakan" | belum |
+| 9e | CLI | belum |
+| 9f | API dan web (widget DFA / NFA / Regex) | belum |
+| 9g | Penyelesaian: contoh, README, spesifikasi, dicoba di Chromium | belum |
 
 ## Status
 
@@ -251,7 +261,8 @@ aturan penyederhanaan; rincian lain dibahas sebelum dikerjakan.
   selesai. Format `.dfa` lama tetap didukung tanpa perubahan.
 - Tahap 7 (minimalisasi DFA mengikuti Linz 2016 bagian 2.4, di CLI dan web)
   selesai.
-- Tahap 8 (konversi NFA <-> regex) direncanakan; belum dikerjakan.
+- Direncanakan, belum dikerjakan: tahap 8 (daftar string L), tahap 9 (regex
+  dan konversi NFA <-> regex), tahap 10 (editor diagram grafis).
 - Yang masih "nanti" ada di tabel tahap 5 (konfigurasi gambar graf di file
   terpisah, simpan per pengguna di server). Gagasan jangka panjang dicatat
   di spesifikasi bagian 11.

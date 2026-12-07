@@ -11,6 +11,8 @@ sebelum mengubah kode.
 - Bagian 8-10: format `.fa`, NFA, konversi, dan halaman web untuk keduanya.
   Diimplementasikan di tahap 6.
 - Bagian 9.5: minimalisasi DFA. Diimplementasikan di tahap 7.
+- Bagian 11: rencana tahap 8 (daftar string L), tahap 9 (regex), dan
+  tahap 10 (editor diagram grafis).
 - Bagian 11-13: rencana lain, riwayat keputusan, pertanyaan terbuka.
 
 ---
@@ -622,7 +624,10 @@ dalamnya, file `.dfa` selalu DFA. Bagian ini hanya untuk halaman web.
   Posisi hasil geser node (sub tahap 5f) sudah disimpan sebagai lapisan data
   tersendiri (`Graf.terapkanGeser`), sehingga nanti bisa disimpan ke file itu.
 
-### Tahap 8: konversi NFA <-> regex (direncanakan, belum dikerjakan)
+### Tahap 9: regex dan konversi NFA <-> regex (direncanakan, belum dikerjakan)
+
+(Semula direncanakan sebagai tahap 8; bergeser menjadi tahap 9 pada
+2026-12-08 supaya daftar string L dikerjakan lebih dulu.)
 
 Acuan: Peter Linz, *An Introduction to Formal Languages and Automata*
 (2016), bab 3.1-3.2 (Definisi 3.1-3.2; Teorema 3.1 regex -> NFA, Gambar
@@ -693,22 +698,70 @@ Hopcroft Contoh 3.6 (`(0+1)*1(0+1) + (0+1)*1(0+1)(0+1)`); Hopcroft Contoh
 3.8 (ε-NFA untuk `(0+1)*1(0+1)`, 16 state gaya Hopcroft); Linz Contoh 3.7
 dan latihan bagian 3.2 diperiksa dengan uji bahasa.
 
-Belum diputuskan (lihat bagian 13): rincian (b), (c), (f), (g).
+(b) **Simbol satu karakter.** Di regex setiap karakter (selain operator,
+kurung, dan tulisan string kosong/himpunan kosong) adalah satu simbol, seperti
+di kedua buku. NFA dengan simbol bersuku banyak (mis. `ab`) ditolak saat
+NFA -> regex dengan pesan yang jelas.
 
-Usul sub tahap (lihat README): 8a parser regex, 8b regex -> NFA, 8c
-NFA -> regex, 8d CLI, 8e API dan web, 8f penyelesaian.
+(c) **Dokumen regex sendiri**: file berekstensi `.re`, teks biasa, satu baris
+satu informasi, seperti `.fa`:
+
+```
+# string biner yang memuat 00 (Linz Contoh 3.5)
+alphabet: 0 1
+regex: (0 + 1)* 00 (0 + 1)*
+```
+
+- `#` memulai komentar sampai akhir baris; baris kosong diabaikan.
+- `alphabet:` boleh kosong atau tidak ditulis; jika demikian Σ diambil dari
+  simbol yang muncul di regex. Jika ditulis, setiap simbol di regex harus
+  anggota Σ (Σ boleh memuat simbol yang tidak muncul, mis. `a*` dengan
+  Σ = {a, b}).
+- `regex:` berisi tepat satu regex dalam satu baris.
+- Di halaman web, widget jenis dokumen menjadi DFA / NFA / Regex.
+- Rincian yang menyusul saat tahap 9: urutan baris, pesan error, dan
+  perilaku "Jadikan ..." antar jenis dokumen.
+
+**Peragaan regex** (selain konversi): pengelompokan menurut prioritas sebagai
+pohon ekspresi (mis. `01* + 1` dikelompokkan `(0(1*)) + 1`, Hopcroft Contoh
+3.3); uraian L(r) langkah demi langkah dengan aturan Definisi 3.2 Linz (seperti
+Contoh 3.2); daftar string di L(r) sampai panjang n; uji apakah sebuah string
+cocok dengan regex.
+
+**Nama state** NFA hasil regex -> NFA: q0, q1, ... menurut urutan pembuatan,
+dengan state awal q0. **Gaya buku bawaan**: Linz (sama dengan acuan
+minimalisasi); pilihan gaya ditempatkan di dekat tombol konversi, seperti
+"buang dead state".
+
+Belum diputuskan (lihat bagian 13): rincian (f) dan (g).
+
+Usul sub tahap (lihat README): 9a dokumen `.re` dan parser regex, 9b peragaan
+regex, 9c regex -> NFA, 9d NFA -> regex, 9e CLI, 9f API dan web,
+9g penyelesaian.
+
+### Peragaan pembuatan DFA/NFA: tahap 8 dan 10 (direncanakan, belum dikerjakan)
+
+Merancang automata dari deskripsi bahasa bukan proses algoritmis, jadi
+peragaannya berupa alat bantu (keputusan 2026-12-08):
+
+- **Tahap 8, daftar string L**: string yang diterima dan yang ditolak sampai
+  panjang n, supaya mahasiswa bisa melihat sendiri apakah rancangannya sesuai
+  maksud. Fitur yang sama dipakai untuk regex di tahap 9.
+- **Tahap 10, editor diagram transisi grafis di web** (dulu gagasan jangka
+  panjang A):
+  mahasiswa menggambar state dan transisi langsung di diagram (DFA maupun
+  NFA), lalu halaman menghasilkan teks `.fa` yang setara. Teks automata tetap
+  satu-satunya format simpan: diagram hanyalah cara lain untuk menulis
+  5-tuple yang sama. Posisi node mengikuti keputusan yang sudah ada, yaitu
+  disimpan di file konfigurasi gambar yang terpisah, bukan di dalam file
+  `.fa`/`.dfa`. Rincian (cara menambah state/panah, sinkron dengan kotak
+  definisi) belum dibahas.
 
 ### Gagasan jangka panjang (belum diputuskan)
 
-Dua gagasan di bawah ini dicatat agar tidak hilang. Keduanya belum diputuskan
-dan belum dijadwalkan.
-
-**A. Editor diagram transisi grafis di web.** Mahasiswa menggambar state dan
-transisi langsung di diagram (DFA maupun NFA), lalu halaman menghasilkan teks
-`.fa` yang setara. Teks automata tetap satu-satunya format simpan: diagram
-hanyalah cara lain untuk menulis 5-tuple yang sama. Posisi node mengikuti
-keputusan yang sudah ada, yaitu disimpan di file konfigurasi gambar yang
-terpisah, bukan di dalam file `.fa`/`.dfa`.
+Gagasan di bawah ini dicatat agar tidak hilang. Belum diputuskan dan belum
+dijadwalkan. (Gagasan A, editor diagram grafis, sudah diputuskan 2026-12-08;
+lihat "Peragaan pembuatan DFA/NFA" di atas.)
 
 **B. Tutor AI untuk mahasiswa (DFA, NFA, regex).** Perannya pemberi saran
 jika automata buatan mahasiswa tidak sesuai soal, baik secara struktur
@@ -730,6 +783,18 @@ Untuk pumping lemma, Tutor AI lebih cocok sebagai pembimbing langkah
 (memilih string, membagi xyz, memeriksa tiap kasus) daripada pembuktian
 otomatis, karena pembuktian umumnya tidak bisa diotomatiskan.
 
+**C. Latihan dengan pemeriksaan hasil (tanpa AI).** Mahasiswa mengerjakan
+sendiri, aplikasi memeriksa (2026-12-08, belum diputuskan; didahului
+peragaan di atas). Dua jenis pemeriksaan: (1) hasil akhir, mis. DFA/NFA/regex
+untuk sebuah soal dibandingkan bahasanya dengan jawaban acuan lewat uji
+ekuivalensi, dengan string tandingan sebagai umpan balik; (2) per langkah,
+mis. tabel jejak, tabel konstruksi subset, atau tanda pasangan minimalisasi
+diperiksa tiap barisnya, dengan menerima variasi yang sah (urutan penemuan,
+urutan eliminasi). Pertanyaan terbuka: sumber soal (file soal dari dosen,
+jawaban acuan disembunyikan di server), pencatatan nilai (latihan mandiri
+atau dilihat dosen), dan urutan terhadap tahap lain. Peta capaian
+pembelajaran (kolom "diperagakan" dan "dilatih") dibahas 2026-12-08.
+
 ## 12. Riwayat keputusan
 
 Catat keputusan baru di sini, terbaru di atas.
@@ -742,6 +807,8 @@ adalah bagian 12 ini.
 
 | Tanggal | Keputusan | Alasan |
 |---------|-----------|--------|
+| 2026-12-08 | Urutan tahap: tahap 8 daftar string L, tahap 9 regex dan konversi NFA <-> regex (semula tahap 8), tahap 10 editor diagram grafis. Dokumen regex berekstensi `.re` dengan baris `alphabet:` (boleh kosong: Σ dari simbol di regex) dan `regex:`; widget jenis dokumen DFA / NFA / Regex. Nama state hasil regex -> NFA q0, q1, ... (awal q0); gaya buku bawaan Linz, pilihannya di dekat tombol konversi | Daftar string L kecil dan langsung berguna, lalu dipakai regex; rincian regex paling lengkap; editor grafis paling besar dan rinciannya belum dibahas. Format `.re` mengikuti gaya `.fa` |
+| 2026-12-08 | Fokus berikutnya melengkapi peragaan untuk pembuatan DFA/NFA, pembuatan regex, dan konversi (minimalisasi, NFA -> DFA, regex <-> NFA). Pembuatan DFA/NFA: daftar string L (diterima/ditolak sampai panjang n) dan editor diagram grafis (gagasan A, kini diputuskan untuk dikerjakan). Pembuatan regex: pohon pengelompokan, uraian L(r) dengan Definisi 3.2 Linz, daftar string L(r), uji string. Regex hanya dengan simbol satu karakter; regex punya dokumen/file sendiri (format belum diputuskan) | FAS menjadi media pembelajaran: kolom "diperagakan" dilengkapi dulu untuk kemampuan inti; latihan dengan pemeriksaan hasil (kolom "dilatih") menyusul; simbol satu karakter sesuai kedua buku |
 | 2026-12-08 | Tahap 8, sesudah mencocokkan bab 3 Linz dan Hopcroft: pilihan "gaya Linz"/"gaya Hopcroft" untuk kedua arah (gaya Linz menulis λ, gaya Hopcroft ε); regex -> NFA persis konstruksi buku masing-masing (Linz Gbr. 3.1-3.5, Hopcroft Gbr. 3.16-3.17); NFA -> regex dengan eliminasi state (Linz *nfa-to-rex* satu state akhir; Hopcroft per state akhir lalu digabung), urutan eliminasi bisa dipilih, R_ij^(k) tidak dibuat; penyederhanaan aturan kedua buku ditambah r + r = r, (r*)* = r*, λ* = λ, (λ + r)* = r*, dengan kolom "langsung substitusi" dan "disederhanakan"; `·` dan `.` diterima sebagai konkatenasi | Kedua buku dipakai di kelas dan konstruksinya berbeda (jumlah state, rumus 2 state), jadi hasil harus bisa dicocokkan dengan buku yang dipegang mahasiswa; R_ij^(k) terlalu mahal; dua kolom menjaga hasil tetap bisa dicocokkan walau disederhanakan lebih jauh |
 | 2026-12-08 | Tahap 8 direncanakan: konversi NFA <-> regex, acuan Linz (2016) bab 3 dan Hopcroft-Motwani-Ullman bab 3 (keduanya sumber bahan ajar). Notasi regex (rincian (a)): gabungan `+` dengan `\|` sebagai tulisan lain, konkatenasi berdampingan, `*`, kurung; prioritas `*` > konkatenasi > gabungan; string kosong `λ`/`ε`/`lam`/`eps`; himpunan kosong `∅` atau `{}`. Rincian (b)-(g) masih terbuka (bagian 13) | `+` dipakai kedua buku; `\|` dikenal dari regex pemrograman; λ (Linz) dan ε (Hopcroft) sama-sama diterima, seperti di `.fa` |
 | 2026-12-08 | Penyelesaian tahap 7: tombol "Minimalkan DFA" disembunyikan (bukan dinonaktifkan) di mode NFA, seperti pilihan "buang dead state"; alasan di tabel pasangan web ditulis satu bagian per baris dan tabel digulung ke samping di layar sempit; teks langkah dan alasan dipakai bersama CLI dan web (`public/minimalisasi.js`); contoh `contoh/dfa-belum-minimal.fa` tanpa state tak terjangkau (contoh biasa harus bebas peringatan; langkah 1 dites dengan Contoh 2.14 Linz) | Kontrol yang bergantung jenis berperilaku sama; notasi δ tidak terpotong; CLI dan web selalu menulis kalimat yang sama |
@@ -805,20 +872,18 @@ adalah bagian 12 ini.
 - [x] Halaman web: hasil konversi ditampilkan bagaimana? Sebagai dokumen baru
   di tab browser baru; automata asal tetap di tab semula (bagian 10)
 
-Tahap 8 (konversi NFA <-> regex, bagian 11). Rincian (a), notasi regex,
-sudah diputuskan; sisanya dibahas sebelum tahap 8 dikerjakan:
+Tahap 9 (regex, bagian 11; semula tahap 8). Sisanya dibahas sebelum
+tahap 9 dikerjakan:
 
 - [x] (a) Notasi regex; gaya buku Linz/Hopcroft; (d) regex -> NFA;
   (e) NFA -> regex dan penyederhanaan: diputuskan 2026-12-08 sesudah
-  mencocokkan bab 3 kedua buku (bagian 11, tahap 8)
-- [ ] (b) Simbol bersuku banyak: regex hanya untuk alfabet yang semua
-  simbolnya satu karakter (usul), atau simbol di regex dipisah spasi?
-- [ ] (c) Regex ditulis di mana: cukup di kotak isian/argumen CLI, atau perlu
-  format file sendiri (mis. `.re`)? Dari mana Σ diambil saat regex -> NFA
-  (simbol yang muncul di regex, atau ditulis sendiri, mis. `a*` dengan
-  Σ = {a, b})?
-- [ ] Nama state NFA hasil regex -> NFA (usul: q0, q1, ... menurut urutan
-  pembuatan, dengan state awal q0)
+  mencocokkan bab 3 kedua buku (bagian 11, tahap 9)
+- [x] (b) Simbol satu karakter; (c) regex punya dokumen sendiri; peragaan
+  regex (pohon, uraian L(r), daftar string, uji string): diputuskan
+  2026-12-08 (bagian 11, tahap 9)
+- [x] Format dokumen regex (`.re`, baris `alphabet:` boleh kosong, `regex:`,
+  widget DFA / NFA / Regex); nama state hasil q0, q1, ...; gaya bawaan Linz:
+  diputuskan 2026-12-08 (bagian 11, tahap 9)
 - [ ] (f) Tampilan: CLI `ke-regex <file>` dan `dari-regex "<regex>" [hasil.fa]`;
   web: tombol "NFA → regex" dan isian regex dengan tombol "Regex → NFA",
   hasil NFA di tab baru (usul). Di mana pilihan gaya buku ditempatkan, dan
