@@ -11,8 +11,8 @@ sebelum mengubah kode.
 - Bagian 8-10: format `.fa`, NFA, konversi, dan halaman web untuk keduanya.
   Diimplementasikan di tahap 6.
 - Bagian 9.5: minimalisasi DFA. Diimplementasikan di tahap 7.
-- Bagian 11: rencana tahap 8 (daftar string L), tahap 9 (regex), dan
-  tahap 10 (editor diagram grafis).
+- Bagian 11: rencana tahap 8-14 (melengkapi fitur DFA/NFA, editor diagram
+  grafis, lalu regex).
 - Bagian 11-13: rencana lain, riwayat keputusan, pertanyaan terbuka.
 
 ---
@@ -617,6 +617,21 @@ dalamnya, file `.dfa` selalu DFA. Bagian ini hanya untuk halaman web.
 
 ## 11. Rencana perluasan lain (belum dikerjakan)
 
+Urutan tahap berikutnya (keputusan 2026-12-08): fitur DFA/NFA dilengkapi
+lebih dulu, dari yang kecil ke yang besar; regex ditunda paling akhir.
+
+| Tahap | Isi | Rincian |
+|---|---|---|
+| 8 | Daftar string L (diterima/ditolak sampai panjang n) | "Peragaan pembuatan DFA/NFA" |
+| 9 | Melengkapi DFA (tambah dead state) dan membuang state tak terjangkau | "Melengkapi fitur DFA/NFA" |
+| 10 | ε-NFA -> NFA tanpa ε | "Melengkapi fitur DFA/NFA" |
+| 11 | Operasi bahasa: komplemen, gabungan/irisan/selisih (konstruksi hasil kali) | "Melengkapi fitur DFA/NFA" |
+| 12 | Masalah keputusan: L kosong, L hingga, dua automata ekuivalen | "Melengkapi fitur DFA/NFA" |
+| 13 | Editor diagram transisi grafis di web | "Peragaan pembuatan DFA/NFA" |
+| 14 | Regex dan konversi NFA <-> regex | "Tahap 14: regex ..." |
+
+Rincian setiap tahap dibahas dan dicatat sebelum tahap itu dikerjakan.
+
 - Konfigurasi gambar graf transisi (tata letak bawaan, posisi node, tampilan)
   di file terpisah, mirip CSS terhadap HTML, sehingga file `.dfa`/`.fa` tetap
   hanya berisi 5-tuple. Posisi node TIDAK ditulis di dalam file automata
@@ -624,10 +639,10 @@ dalamnya, file `.dfa` selalu DFA. Bagian ini hanya untuk halaman web.
   Posisi hasil geser node (sub tahap 5f) sudah disimpan sebagai lapisan data
   tersendiri (`Graf.terapkanGeser`), sehingga nanti bisa disimpan ke file itu.
 
-### Tahap 9: regex dan konversi NFA <-> regex (direncanakan, belum dikerjakan)
+### Tahap 14: regex dan konversi NFA <-> regex (direncanakan, belum dikerjakan)
 
-(Semula direncanakan sebagai tahap 8; bergeser menjadi tahap 9 pada
-2026-12-08 supaya daftar string L dikerjakan lebih dulu.)
+(Semula direncanakan sebagai tahap 8, lalu tahap 9; pada 2026-12-08 ditunda
+menjadi tahap 14 supaya fitur DFA/NFA dilengkapi lebih dulu.)
 
 Acuan: Peter Linz, *An Introduction to Formal Languages and Automata*
 (2016), bab 3.1-3.2 (Definisi 3.1-3.2; Teorema 3.1 regex -> NFA, Gambar
@@ -719,7 +734,7 @@ regex: (0 + 1)* 00 (0 + 1)*
   Σ = {a, b}).
 - `regex:` berisi tepat satu regex dalam satu baris.
 - Di halaman web, widget jenis dokumen menjadi DFA / NFA / Regex.
-- Rincian yang menyusul saat tahap 9: urutan baris, pesan error, dan
+- Rincian yang menyusul saat tahap 14: urutan baris, pesan error, dan
   perilaku "Jadikan ..." antar jenis dokumen.
 
 **Peragaan regex** (selain konversi): pengelompokan menurut prioritas sebagai
@@ -735,19 +750,19 @@ minimalisasi); pilihan gaya ditempatkan di dekat tombol konversi, seperti
 
 Belum diputuskan (lihat bagian 13): rincian (f) dan (g).
 
-Usul sub tahap (lihat README): 9a dokumen `.re` dan parser regex, 9b peragaan
-regex, 9c regex -> NFA, 9d NFA -> regex, 9e CLI, 9f API dan web,
-9g penyelesaian.
+Usul sub tahap (lihat README): 14a dokumen `.re` dan parser regex, 14b
+peragaan regex, 14c regex -> NFA, 14d NFA -> regex, 14e CLI, 14f API dan
+web, 14g penyelesaian.
 
-### Peragaan pembuatan DFA/NFA: tahap 8 dan 10 (direncanakan, belum dikerjakan)
+### Peragaan pembuatan DFA/NFA: tahap 8 dan 13 (direncanakan, belum dikerjakan)
 
 Merancang automata dari deskripsi bahasa bukan proses algoritmis, jadi
 peragaannya berupa alat bantu (keputusan 2026-12-08):
 
 - **Tahap 8, daftar string L**: string yang diterima dan yang ditolak sampai
   panjang n, supaya mahasiswa bisa melihat sendiri apakah rancangannya sesuai
-  maksud. Fitur yang sama dipakai untuk regex di tahap 9.
-- **Tahap 10, editor diagram transisi grafis di web** (dulu gagasan jangka
+  maksud. Fitur yang sama dipakai untuk regex di tahap 14.
+- **Tahap 13, editor diagram transisi grafis di web** (dulu gagasan jangka
   panjang A):
   mahasiswa menggambar state dan transisi langsung di diagram (DFA maupun
   NFA), lalu halaman menghasilkan teks `.fa` yang setara. Teks automata tetap
@@ -756,6 +771,30 @@ peragaannya berupa alat bantu (keputusan 2026-12-08):
   disimpan di file konfigurasi gambar yang terpisah, bukan di dalam file
   `.fa`/`.dfa`. Rincian (cara menambah state/panah, sinkron dengan kotak
   definisi) belum dibahas.
+
+### Melengkapi fitur DFA/NFA: tahap 9-12 (direncanakan, belum dikerjakan)
+
+Proses DFA/NFA yang lazim di Linz bab 2 dan 4 serta Hopcroft bab 2 dan 4,
+diperagakan langkah demi langkah seperti konversi dan minimalisasi
+(keputusan 2026-12-08). Rincian setiap tahap dibahas sebelum dikerjakan.
+
+- **Tahap 9, melengkapi DFA dan membuang state tak terjangkau.** Melengkapi:
+  setiap δ yang belum didefinisikan diarahkan ke dead state baru (Linz 2.1),
+  sehingga "DFA" yang hanya melanggar V6a bisa dijadikan DFA lengkap; tetap
+  tidak ada dead state implisit (keputusan 2026-10-08), jadi dead state
+  ditulis eksplisit di hasil. Membuang state tak terjangkau: fungsi
+  `removeUnreachable` sudah ada di `src/validator.js`, belum tampil di CLI
+  dan web.
+- **Tahap 10, ε-NFA -> NFA tanpa ε** (Hopcroft 2.5): ε-transisi dihapus lewat
+  ε-closure, langkah ditampilkan per state; urutan ε-NFA -> NFA -> DFA yang
+  dipakai di banyak RPS.
+- **Tahap 11, operasi bahasa (sifat tertutup)** (Linz 4.1, Hopcroft 4.2):
+  komplemen DFA (menukar state akhir dan bukan akhir, DFA harus lengkap),
+  gabungan, irisan, dan selisih dua DFA dengan konstruksi hasil kali.
+- **Tahap 12, masalah keputusan** (Linz 4.2, Hopcroft 4.3-4.4): apakah L
+  kosong, apakah L hingga, dan apakah dua automata ekuivalen, dengan string
+  tandingan jika tidak ekuivalen. Uji ekuivalensi juga menjadi fondasi
+  gagasan C (latihan dengan pemeriksaan hasil).
 
 ### Gagasan jangka panjang (belum diputuskan)
 
@@ -807,6 +846,7 @@ adalah bagian 12 ini.
 
 | Tanggal | Keputusan | Alasan |
 |---------|-----------|--------|
+| 2026-12-08 | Fitur DFA/NFA dilengkapi lebih dulu, regex ditunda. Urutan baru: 8 daftar string L, 9 melengkapi DFA (dead state) dan membuang state tak terjangkau, 10 ε-NFA -> NFA tanpa ε, 11 operasi bahasa (komplemen, gabungan/irisan/selisih dengan hasil kali), 12 masalah keputusan (kosong, hingga, ekuivalen), 13 editor diagram grafis, 14 regex (mengganti urutan di baris bawah) | Fondasi DFA/NFA lebih dulu; dari kecil ke besar; masalah keputusan memakai konstruksi hasil kali dari operasi bahasa; uji ekuivalensi juga fondasi latihan |
 | 2026-12-08 | Urutan tahap: tahap 8 daftar string L, tahap 9 regex dan konversi NFA <-> regex (semula tahap 8), tahap 10 editor diagram grafis. Dokumen regex berekstensi `.re` dengan baris `alphabet:` (boleh kosong: Σ dari simbol di regex) dan `regex:`; widget jenis dokumen DFA / NFA / Regex. Nama state hasil regex -> NFA q0, q1, ... (awal q0); gaya buku bawaan Linz, pilihannya di dekat tombol konversi | Daftar string L kecil dan langsung berguna, lalu dipakai regex; rincian regex paling lengkap; editor grafis paling besar dan rinciannya belum dibahas. Format `.re` mengikuti gaya `.fa` |
 | 2026-12-08 | Fokus berikutnya melengkapi peragaan untuk pembuatan DFA/NFA, pembuatan regex, dan konversi (minimalisasi, NFA -> DFA, regex <-> NFA). Pembuatan DFA/NFA: daftar string L (diterima/ditolak sampai panjang n) dan editor diagram grafis (gagasan A, kini diputuskan untuk dikerjakan). Pembuatan regex: pohon pengelompokan, uraian L(r) dengan Definisi 3.2 Linz, daftar string L(r), uji string. Regex hanya dengan simbol satu karakter; regex punya dokumen/file sendiri (format belum diputuskan) | FAS menjadi media pembelajaran: kolom "diperagakan" dilengkapi dulu untuk kemampuan inti; latihan dengan pemeriksaan hasil (kolom "dilatih") menyusul; simbol satu karakter sesuai kedua buku |
 | 2026-12-08 | Tahap 8, sesudah mencocokkan bab 3 Linz dan Hopcroft: pilihan "gaya Linz"/"gaya Hopcroft" untuk kedua arah (gaya Linz menulis λ, gaya Hopcroft ε); regex -> NFA persis konstruksi buku masing-masing (Linz Gbr. 3.1-3.5, Hopcroft Gbr. 3.16-3.17); NFA -> regex dengan eliminasi state (Linz *nfa-to-rex* satu state akhir; Hopcroft per state akhir lalu digabung), urutan eliminasi bisa dipilih, R_ij^(k) tidak dibuat; penyederhanaan aturan kedua buku ditambah r + r = r, (r*)* = r*, λ* = λ, (λ + r)* = r*, dengan kolom "langsung substitusi" dan "disederhanakan"; `·` dan `.` diterima sebagai konkatenasi | Kedua buku dipakai di kelas dan konstruksinya berbeda (jumlah state, rumus 2 state), jadi hasil harus bisa dicocokkan dengan buku yang dipegang mahasiswa; R_ij^(k) terlalu mahal; dua kolom menjaga hasil tetap bisa dicocokkan walau disederhanakan lebih jauh |
@@ -872,18 +912,18 @@ adalah bagian 12 ini.
 - [x] Halaman web: hasil konversi ditampilkan bagaimana? Sebagai dokumen baru
   di tab browser baru; automata asal tetap di tab semula (bagian 10)
 
-Tahap 9 (regex, bagian 11; semula tahap 8). Sisanya dibahas sebelum
-tahap 9 dikerjakan:
+Tahap 14 (regex, bagian 11; semula tahap 8, lalu 9). Sisanya dibahas sebelum
+tahap 14 dikerjakan:
 
 - [x] (a) Notasi regex; gaya buku Linz/Hopcroft; (d) regex -> NFA;
   (e) NFA -> regex dan penyederhanaan: diputuskan 2026-12-08 sesudah
-  mencocokkan bab 3 kedua buku (bagian 11, tahap 9)
+  mencocokkan bab 3 kedua buku (bagian 11, tahap 14)
 - [x] (b) Simbol satu karakter; (c) regex punya dokumen sendiri; peragaan
   regex (pohon, uraian L(r), daftar string, uji string): diputuskan
-  2026-12-08 (bagian 11, tahap 9)
+  2026-12-08 (bagian 11, tahap 14)
 - [x] Format dokumen regex (`.re`, baris `alphabet:` boleh kosong, `regex:`,
   widget DFA / NFA / Regex); nama state hasil q0, q1, ...; gaya bawaan Linz:
-  diputuskan 2026-12-08 (bagian 11, tahap 9)
+  diputuskan 2026-12-08 (bagian 11, tahap 14)
 - [ ] (f) Tampilan: CLI `ke-regex <file>` dan `dari-regex "<regex>" [hasil.fa]`;
   web: tombol "NFA → regex" dan isian regex dengan tombol "Regex → NFA",
   hasil NFA di tab baru (usul). Di mana pilihan gaya buku ditempatkan, dan

@@ -12,8 +12,14 @@ Tahap pengembangan (dikerjakan berurutan):
 6. Format `.fa`, NFA (dengan ε), dan konversi NFA <-> DFA di CLI dan web (selesai; rincian sub tahap di `README.md`)
 7. Minimalisasi DFA mengikuti Linz (2016) bagian 2.4 di CLI dan web (selesai; acuan `spesifikasi-fa.md` bagian 9.5, sub tahap di `README.md`)
 8. Daftar string L: string yang diterima/ditolak sampai panjang n (direncanakan; `spesifikasi-fa.md` bagian 11)
-9. Regex (dokumen `.re`, peragaan regex) dan konversi NFA <-> regex, acuan Linz bab 3 dan Hopcroft-Motwani-Ullman bab 3 (direncanakan; rencana dan pertanyaan terbuka di `spesifikasi-fa.md` bagian 11 dan 13)
-10. Editor diagram transisi grafis di web (direncanakan; rincian belum dibahas, `spesifikasi-fa.md` bagian 11)
+9. Melengkapi DFA (tambah dead state) dan membuang state tak terjangkau (direncanakan)
+10. ε-NFA -> NFA tanpa ε (direncanakan)
+11. Operasi bahasa: komplemen, gabungan/irisan/selisih dengan konstruksi hasil kali (direncanakan)
+12. Masalah keputusan: L kosong, L hingga, ekuivalensi dua automata (direncanakan)
+13. Editor diagram transisi grafis di web (direncanakan)
+14. Regex (dokumen `.re`, peragaan regex) dan konversi NFA <-> regex, acuan Linz bab 3 dan Hopcroft-Motwani-Ullman bab 3 (direncanakan, ditunda)
+
+Rencana tahap 8-14, urutannya, dan pertanyaan terbuka ada di `spesifikasi-fa.md` bagian 11 dan 13; rincian setiap tahap dibahas sebelum dikerjakan.
 
 ## Lokasi kode
 Seluruh kode project ada di folder ini (folder yang berisi `CLAUDE.md` ini):
