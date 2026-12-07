@@ -1,0 +1,23 @@
+type: DFA
+# DFA yang BELUM minimal: string biner berakhiran 01.
+# q1 adalah salinan q0 dan q3 adalah salinan q2, jadi ada state yang tak dapat
+# dibedakan. Coba "Minimalkan DFA" (atau: node src/cli.js minimal <file ini>):
+#   langkah 2  : partisi {q0, q1, q2, q3}, {q4}
+#   putaran 1  : (q0, q2), (q0, q3), (q1, q2), (q1, q3) ditandai, string pembeda 1
+#   hasil      : 3 state, [q0,q1], [q2,q3], dan q4
+# Arti state: q0/q1 = belum ada kemajuan, q2/q3 = baru membaca 0, q4 = baru membaca 01.
+states: q0 q1 q2 q3 q4
+alphabet: 0 1
+start: q0
+accept: q4
+
+q0 0 -> q2
+q0 1 -> q1
+q1 0 -> q3
+q1 1 -> q0
+q2 0 -> q3
+q2 1 -> q4
+q3 0 -> q2
+q3 1 -> q4
+q4 0 -> q2
+q4 1 -> q1

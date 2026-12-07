@@ -10,7 +10,7 @@ sebelum mengubah kode.
 - Bagian 1-7: DFA dan format `.dfa`. Diimplementasikan di tahap 1-5.
 - Bagian 8-10: format `.fa`, NFA, konversi, dan halaman web untuk keduanya.
   Diimplementasikan di tahap 6.
-- Bagian 9.5: minimalisasi DFA. Direncanakan di tahap 7.
+- Bagian 9.5: minimalisasi DFA. Diimplementasikan di tahap 7.
 - Bagian 11-13: rencana lain, riwayat keputusan, pertanyaan terbuka.
 
 ---
@@ -645,10 +645,11 @@ tandingan). Kemampuan yang diharapkan:
 - memeriksa konversi regex ke NFA dan sebaliknya;
 - membimbing latihan pumping lemma.
 
-Catatan: NFA (dengan ε) dan konversi NFA <-> DFA sudah ada sejak tahap 6.
-Kemampuan ini masih memerlukan modul baru, antara lain regex (dan konversi
-regex <-> NFA) dan uji ekuivalensi bahasa dua automata. Minimalisasi DFA
-direncanakan di tahap 7 (bagian 9.5).
+Catatan: NFA (dengan ε) dan konversi NFA <-> DFA sudah ada sejak tahap 6,
+dan minimalisasi DFA sejak tahap 7 (bagian 9.5; tabel pasangan dengan
+alasan dan string pembeda bisa menjadi dasar pemeriksaan langkah
+minimalisasi). Kemampuan ini masih memerlukan modul baru, antara lain regex
+(dan konversi regex <-> NFA) dan uji ekuivalensi bahasa dua automata.
 Untuk pumping lemma, Tutor AI lebih cocok sebagai pembimbing langkah
 (memilih string, membagi xyz, memeriksa tiap kasus) daripada pembuktian
 otomatis, karena pembuktian umumnya tidak bisa diotomatiskan.
@@ -665,6 +666,7 @@ adalah bagian 12 ini.
 
 | Tanggal | Keputusan | Alasan |
 |---------|-----------|--------|
+| 2026-12-08 | Penyelesaian tahap 7: tombol "Minimalkan DFA" disembunyikan (bukan dinonaktifkan) di mode NFA, seperti pilihan "buang dead state"; alasan di tabel pasangan web ditulis satu bagian per baris dan tabel digulung ke samping di layar sempit; teks langkah dan alasan dipakai bersama CLI dan web (`public/minimalisasi.js`); contoh `contoh/dfa-belum-minimal.fa` tanpa state tak terjangkau (contoh biasa harus bebas peringatan; langkah 1 dites dengan Contoh 2.14 Linz) | Kontrol yang bergantung jenis berperilaku sama; notasi δ tidak terpotong; CLI dan web selalu menulis kalimat yang sama |
 | 2026-12-08 | Minimalisasi DFA sebagai tahap 7 (bagian 9.5), mengikuti Linz (2016) bagian 2.4: prosedur mark (buang state tak terjangkau, tandai pasangan ∈ F/∉ F, putaran penandaan) dan reduce. Hanya untuk DFA valid; NFA dikonversi dulu. Setiap putaran hanya memakai tanda dari putaran sebelumnya; setiap pasangan yang ditandai diberi string pembeda; partisi ditampilkan sesudah tiap putaran. Nama kelas `[q1,q3]`, kelas satu anggota memakai nama aslinya. Hasil `.fa` `type: DFA` di tab baru; CLI `minimal`, hasil `<nama>-min.fa` | Buku yang dipakai di kelas; putaran sesuai bukti Teorema 2.3 dan hasilnya tidak bergantung urutan; string pembeda menjelaskan Definisi 2.8; partisi sama dengan bentuk Contoh 2.15; label indeks gaya Linz ambigu untuk nama bebas |
 | 2026-11-25 | Kotak definisi di halaman web tanpa word wrap: satu baris di layar = satu baris di file, baris panjang digulir ke samping. Komentar templat NFA dipendekkan menjadi `# ε boleh ditulis λ, eps, lam` | Lanjutan baris (terutama komentar) tidak tampak seperti baris baru; nomor baris di pesan error cocok dengan yang terlihat; komentar muat di layar HP |
 | 2026-11-25 | Templat dokumen baru (bagian 10): "DFA baru" menjadikan q0 juga state akhir (`accept: q0`); "NFA baru" (juga dokumen awal halaman) berisi `states: q0 q1`, `accept: q0`, `q0 0 -> {q0, q1}` dan `q0 ε -> q1` dengan komentar bahwa ε boleh ditulis λ, eps, atau lam. Mengganti templat di baris 2026-11-23 | Templat NFA langsung memperlihatkan cara menulis transisi ke banyak state dan ε-transisi; teks memakai ε seperti diagram dan tabel jejak, sementara alternatif λ tetap diberitahukan; kedua templat langsung punya state akhir |

@@ -72,3 +72,16 @@ test('tidak-valid-dfa-notasi-himpunan.fa: kesalahan sintaks di baris 13', () => 
     "baris 13: notasi himpunan '{q0, q1}' hanya untuk NFA; DFA punya tepat satu tujuan (V6)"
   );
 });
+
+test('dfa-belum-minimal.fa: berakhiran 01; minimalisasi menjadi 3 state seperti komentarnya', () => {
+  const { minimizeDfa } = require('../src/minimizer');
+  for (const s of semuaString(['0', '1'], 7)) assert.equal(diterima('dfa-belum-minimal.fa', s), s.endsWith('01'), s);
+  const h = minimizeDfa(periksaFa(baca('dfa-belum-minimal.fa'), 'fa').automaton);
+  assert.deepEqual(h.initialPartition, [['q0', 'q1', 'q2', 'q3'], ['q4']]);
+  assert.deepEqual(
+    h.passes[0].marked.map((x) => `(${x.p}, ${x.q})`),
+    ['(q0, q2)', '(q0, q3)', '(q1, q2)', '(q1, q3)']
+  );
+  assert.ok(h.passes[0].marked.every((x) => x.witness.join('') === '1'));
+  assert.deepEqual(h.dfa.states, ['[q0,q1]', '[q2,q3]', 'q4']);
+});

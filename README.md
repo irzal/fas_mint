@@ -75,6 +75,7 @@ fas/
 │   ├── validator.js     cek aturan V1-V6b (DFA) dan V1-V5 (NFA)
 │   ├── simulator.js     jalankan string, hasilkan jejak (DFA dan NFA)
 │   ├── converter.js     konversi NFA -> DFA (konstruksi subset) dan DFA -> NFA
+│   ├── minimizer.js     minimalisasi DFA (prosedur mark dan reduce, Linz 2.4)
 │   ├── fas.js           gabungan parse -> validasi -> simulasi (dipakai CLI dan web)
 │   ├── cli.js           antarmuka baris perintah
 │   └── web/server.js    tahap 5: server http bawaan Node + API JSON
@@ -82,7 +83,8 @@ fas/
 │   ├── graf.js          model graf (node, sisi) dan tata letak; tanpa DOM
 │   ├── gambar.js        penggambar diagram state (geometri + elemen SVG)
 │   ├── animasi.js       animasi jejak di atas diagram (keadaan tiap langkah + sorotan)
-│   ├── berkas.js        pembantu simpan/buka file .dfa
+│   ├── berkas.js        pembantu simpan/buka file .fa/.dfa
+│   ├── minimalisasi.js  teks langkah dan alasan minimalisasi (dipakai juga oleh CLI)
 │   └── app.js           penghubung halaman dengan API
 └── test/                tes per modul
 ```
@@ -222,14 +224,15 @@ atas; setiap sub tahap disertai tes, termasuk kasus tepi.
 | 7a | Algoritma: buang state tak terjangkau, tandai pasangan ∈ F/∉ F (string pembeda λ), putaran penandaan (hanya memakai tanda putaran sebelumnya, dengan alasan dan string pembeda), partisi per putaran, kelas ekuivalen, DFA hasil (nama `[q1,q3]`, deteksi tabrakan nama), teks `.fa` hasil. Fungsi `minimizeDfa` di modul baru `src/minimizer.js` | selesai (tes `test/minimizer.test.js`, termasuk Contoh 2.14-2.16 dan Latihan 1 Linz) |
 | 7b | CLI: perintah `minimal <file> [hasil.fa]` (hasil bawaan `<nama>-min.fa`, tidak menimpa file), mencetak daftar state dibuang, tabel pasangan, partisi, pemetaan, dan tabel transisi hasil; fungsi bersama di `src/fas.js` (`konversiFa` arah `minimal`) | selesai (tes `test/cli-minimal.test.js`) |
 | 7c | API dan web: `/api/konversi` dengan `arah: "minimal"`, tombol "Minimalkan DFA" (hanya mode DFA), tabel di tab asal, hasil dibuka di tab baru. Teks langkah dan alasan di `public/minimalisasi.js`, dipakai bersama CLI | selesai (tes `test/server-minimal.test.js`; dicoba di Chromium, lebar 1000, 375, dan 320 px) |
-| 7d | Penyelesaian: contoh `.fa` DFA yang belum minimal, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | belum |
+| 7d | Penyelesaian: contoh `contoh/dfa-belum-minimal.fa`, README, spesifikasi, dicoba di Chromium (lebar 320, 375, 1000 px) | selesai (tes di `test/contoh-fa.test.js`; dicoba di Chromium) |
 
 ## Status
 
 - Tahap 1-5 (DFA, format `.dfa`, CLI, web) selesai.
 - Tahap 6 (format `.fa`, NFA dengan ε, konversi NFA <-> DFA di CLI dan web)
   selesai. Format `.dfa` lama tetap didukung tanpa perubahan.
-- Tahap 7 (minimalisasi DFA) direncanakan; rincian di tabel di atas.
+- Tahap 7 (minimalisasi DFA mengikuti Linz 2016 bagian 2.4, di CLI dan web)
+  selesai.
 - Yang masih "nanti" ada di tabel tahap 5 (konfigurasi gambar graf di file
   terpisah, simpan per pengguna di server). Gagasan jangka panjang dicatat
   di spesifikasi bagian 11.
