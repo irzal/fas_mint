@@ -11,6 +11,7 @@ Tahap pengembangan (dikerjakan berurutan):
 5. Antarmuka web (visualisasi diagram state) (selesai)
 6. Format `.fa`, NFA (dengan ε), dan konversi NFA <-> DFA di CLI dan web (selesai; rincian sub tahap di `README.md`)
 7. Minimalisasi DFA mengikuti Linz (2016) bagian 2.4 di CLI dan web (selesai; acuan `spesifikasi-fa.md` bagian 9.5, sub tahap di `README.md`)
+8. Konversi NFA <-> regex, acuan Linz bab 3 dan Hopcroft-Motwani-Ullman bab 3 (direncanakan, belum dikerjakan; rencana dan pertanyaan terbuka di `spesifikasi-fa.md` bagian 11 dan 13)
 
 ## Lokasi kode
 Seluruh kode project ada di folder ini (folder yang berisi `CLAUDE.md` ini):

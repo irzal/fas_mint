@@ -622,6 +622,82 @@ dalamnya, file `.dfa` selalu DFA. Bagian ini hanya untuk halaman web.
   Posisi hasil geser node (sub tahap 5f) sudah disimpan sebagai lapisan data
   tersendiri (`Graf.terapkanGeser`), sehingga nanti bisa disimpan ke file itu.
 
+### Tahap 8: konversi NFA <-> regex (direncanakan, belum dikerjakan)
+
+Acuan: Peter Linz, *An Introduction to Formal Languages and Automata*
+(2016), bab 3.1-3.2 (Definisi 3.1-3.2; Teorema 3.1 regex -> NFA, Gambar
+3.1-3.5; Teorema 3.2 dan prosedur *nfa-to-rex* lewat generalized transition
+graph) dan Hopcroft, Motwani, Ullman, *Introduction to Automata Theory,
+Languages, and Computation*, bab 3.1-3.4 (Teorema 3.7 regex -> ε-NFA,
+Gambar 3.16-3.17; eliminasi state bagian 3.2.2; hukum aljabar bagian 3.4).
+Keduanya sumber bahan ajar kuliah; halaman bab 3 kedua buku sudah dicocokkan
+(2026-12-08), dan contoh buku dijadikan tes.
+
+Sudah diputuskan:
+
+(a) **Notasi regex.**
+- Gabungan ditulis `+` (notasi kedua buku); `|` diterima sebagai tulisan
+  lain yang artinya sama (Hopcroft hal. 110, notasi UNIX).
+- Konkatenasi ditulis berdampingan (`ab`); `·` dan `.` juga diterima
+  sebagai konkatenasi eksplisit (Linz menulis `a · b`). Bintang `*`,
+  kurung `( )`.
+- Prioritas: `*` lebih kuat dari konkatenasi, konkatenasi lebih kuat dari
+  gabungan (kedua buku sama).
+- String kosong boleh ditulis `λ` (Linz), `ε` (Hopcroft), `lam`, atau `eps`,
+  sama dengan aturan di `.fa`. Himpunan kosong `∅` atau `{}`.
+
+**Gaya buku.** Konversi kedua arah punya pilihan "gaya Linz" atau "gaya
+Hopcroft", supaya hasilnya cocok dengan gambar di buku yang dipegang
+mahasiswa. Gaya Linz menulis string kosong λ, gaya Hopcroft menulis ε (di
+regex hasil, di tabel langkah, dan di teks `.fa` hasil).
+
+(d) **Regex -> NFA**: konstruksi per sub-ekspresi persis seperti buku,
+tanpa penyederhanaan; hasil `.fa` `type: NFA`.
+- Dasar (kedua buku sama): ∅ = dua state tanpa panah; λ/ε = dua state
+  dengan satu panah λ/ε; `a` = dua state dengan satu panah `a`.
+- Gaya Linz (Gambar 3.3-3.5): gabungan dan konkatenasi memakai state awal
+  dan akhir baru dengan λ-transisi; bintang memakai state awal dan akhir
+  baru, λ dari awal baru ke akhir baru, dan λ balik dari akhir baru ke awal
+  baru.
+- Gaya Hopcroft (Gambar 3.17): gabungan memakai state awal dan akhir baru;
+  konkatenasi TIDAK menambah state (akhir R dihubungkan ε ke awal S);
+  bintang memakai state awal dan akhir baru dengan ε balik dari akhir R ke
+  awal R.
+- NFA untuk ∅ punya state akhir yang tak terjangkau; peringatan W1 pada
+  hasil itu wajar dan dijelaskan di keterangan hasil.
+
+(e) **NFA -> regex**: eliminasi state, dengan urutan eliminasi yang bisa
+dipilih pengguna (bawaan menurut baris `states:`). Rumus R_ij^(k) Hopcroft
+tidak dibuat (n³ ekspresi, panjang bisa 4ⁿ).
+- Gaya Linz (prosedur *nfa-to-rex*): NFA dibuat punya satu state akhir yang
+  berbeda dari state awal (state akhir baru dengan λ dari state akhir lama),
+  diubah menjadi GTG lengkap (sisi yang tidak ada diberi ∅), state lain
+  dieliminasi dengan r_pq + r_pk r_kk* r_kq, lalu rumus (3.2)
+  r_ii* r_ij (r_jj + r_ji r_ii* r_ij)*.
+- Gaya Hopcroft (bagian 3.2.2): state yang bukan awal dan bukan akhir
+  dieliminasi sekali; lalu untuk setiap state akhir q, state akhir lain
+  dieliminasi; rumus 2 state (R + SU*T)*SU*, atau R* jika q adalah state
+  awal; hasilnya gabungan semua ekspresi itu.
+- Simbol jamak pada satu panah (`a, b`) menjadi `a + b`; ε-transisi menjadi
+  λ/ε.
+
+**Penyederhanaan** (NFA -> regex): r + ∅ = ∅ + r = r, r∅ = ∅r = ∅, ∅* = λ,
+λr = rλ = r (aturan Linz dan Hopcroft), ditambah r + r = r, (r*)* = r*,
+λ* = λ, dan (λ + r)* = r* (hukum aljabar Hopcroft bagian 3.4). Karena hasil
+bisa lebih pendek dari buku, tabel langkah menampilkan dua kolom seperti
+Gambar 3.5-3.6 Hopcroft: "langsung substitusi" dan "disederhanakan".
+
+**Tes dari buku** (hasil harus sama persis): Linz Contoh 3.11 (sesudah OE
+dan OO dieliminasi, label sama dengan Gambar 3.15, mis. `aa + ab(bb)*ba`);
+Hopcroft Contoh 3.6 (`(0+1)*1(0+1) + (0+1)*1(0+1)(0+1)`); Hopcroft Contoh
+3.8 (ε-NFA untuk `(0+1)*1(0+1)`, 16 state gaya Hopcroft); Linz Contoh 3.7
+dan latihan bagian 3.2 diperiksa dengan uji bahasa.
+
+Belum diputuskan (lihat bagian 13): rincian (b), (c), (f), (g).
+
+Usul sub tahap (lihat README): 8a parser regex, 8b regex -> NFA, 8c
+NFA -> regex, 8d CLI, 8e API dan web, 8f penyelesaian.
+
 ### Gagasan jangka panjang (belum diputuskan)
 
 Dua gagasan di bawah ini dicatat agar tidak hilang. Keduanya belum diputuskan
@@ -666,6 +742,8 @@ adalah bagian 12 ini.
 
 | Tanggal | Keputusan | Alasan |
 |---------|-----------|--------|
+| 2026-12-08 | Tahap 8, sesudah mencocokkan bab 3 Linz dan Hopcroft: pilihan "gaya Linz"/"gaya Hopcroft" untuk kedua arah (gaya Linz menulis λ, gaya Hopcroft ε); regex -> NFA persis konstruksi buku masing-masing (Linz Gbr. 3.1-3.5, Hopcroft Gbr. 3.16-3.17); NFA -> regex dengan eliminasi state (Linz *nfa-to-rex* satu state akhir; Hopcroft per state akhir lalu digabung), urutan eliminasi bisa dipilih, R_ij^(k) tidak dibuat; penyederhanaan aturan kedua buku ditambah r + r = r, (r*)* = r*, λ* = λ, (λ + r)* = r*, dengan kolom "langsung substitusi" dan "disederhanakan"; `·` dan `.` diterima sebagai konkatenasi | Kedua buku dipakai di kelas dan konstruksinya berbeda (jumlah state, rumus 2 state), jadi hasil harus bisa dicocokkan dengan buku yang dipegang mahasiswa; R_ij^(k) terlalu mahal; dua kolom menjaga hasil tetap bisa dicocokkan walau disederhanakan lebih jauh |
+| 2026-12-08 | Tahap 8 direncanakan: konversi NFA <-> regex, acuan Linz (2016) bab 3 dan Hopcroft-Motwani-Ullman bab 3 (keduanya sumber bahan ajar). Notasi regex (rincian (a)): gabungan `+` dengan `\|` sebagai tulisan lain, konkatenasi berdampingan, `*`, kurung; prioritas `*` > konkatenasi > gabungan; string kosong `λ`/`ε`/`lam`/`eps`; himpunan kosong `∅` atau `{}`. Rincian (b)-(g) masih terbuka (bagian 13) | `+` dipakai kedua buku; `\|` dikenal dari regex pemrograman; λ (Linz) dan ε (Hopcroft) sama-sama diterima, seperti di `.fa` |
 | 2026-12-08 | Penyelesaian tahap 7: tombol "Minimalkan DFA" disembunyikan (bukan dinonaktifkan) di mode NFA, seperti pilihan "buang dead state"; alasan di tabel pasangan web ditulis satu bagian per baris dan tabel digulung ke samping di layar sempit; teks langkah dan alasan dipakai bersama CLI dan web (`public/minimalisasi.js`); contoh `contoh/dfa-belum-minimal.fa` tanpa state tak terjangkau (contoh biasa harus bebas peringatan; langkah 1 dites dengan Contoh 2.14 Linz) | Kontrol yang bergantung jenis berperilaku sama; notasi δ tidak terpotong; CLI dan web selalu menulis kalimat yang sama |
 | 2026-12-08 | Minimalisasi DFA sebagai tahap 7 (bagian 9.5), mengikuti Linz (2016) bagian 2.4: prosedur mark (buang state tak terjangkau, tandai pasangan ∈ F/∉ F, putaran penandaan) dan reduce. Hanya untuk DFA valid; NFA dikonversi dulu. Setiap putaran hanya memakai tanda dari putaran sebelumnya; setiap pasangan yang ditandai diberi string pembeda; partisi ditampilkan sesudah tiap putaran. Nama kelas `[q1,q3]`, kelas satu anggota memakai nama aslinya. Hasil `.fa` `type: DFA` di tab baru; CLI `minimal`, hasil `<nama>-min.fa` | Buku yang dipakai di kelas; putaran sesuai bukti Teorema 2.3 dan hasilnya tidak bergantung urutan; string pembeda menjelaskan Definisi 2.8; partisi sama dengan bentuk Contoh 2.15; label indeks gaya Linz ambigu untuk nama bebas |
 | 2026-11-25 | Kotak definisi di halaman web tanpa word wrap: satu baris di layar = satu baris di file, baris panjang digulir ke samping. Komentar templat NFA dipendekkan menjadi `# ε boleh ditulis λ, eps, lam` | Lanjutan baris (terutama komentar) tidak tampak seperti baris baru; nomor baris di pesan error cocok dengan yang terlihat; komentar muat di layar HP |
@@ -726,3 +804,24 @@ adalah bagian 12 ini.
   transisi, Σ = {0, 1}, F kosong (bagian 10)
 - [x] Halaman web: hasil konversi ditampilkan bagaimana? Sebagai dokumen baru
   di tab browser baru; automata asal tetap di tab semula (bagian 10)
+
+Tahap 8 (konversi NFA <-> regex, bagian 11). Rincian (a), notasi regex,
+sudah diputuskan; sisanya dibahas sebelum tahap 8 dikerjakan:
+
+- [x] (a) Notasi regex; gaya buku Linz/Hopcroft; (d) regex -> NFA;
+  (e) NFA -> regex dan penyederhanaan: diputuskan 2026-12-08 sesudah
+  mencocokkan bab 3 kedua buku (bagian 11, tahap 8)
+- [ ] (b) Simbol bersuku banyak: regex hanya untuk alfabet yang semua
+  simbolnya satu karakter (usul), atau simbol di regex dipisah spasi?
+- [ ] (c) Regex ditulis di mana: cukup di kotak isian/argumen CLI, atau perlu
+  format file sendiri (mis. `.re`)? Dari mana Σ diambil saat regex -> NFA
+  (simbol yang muncul di regex, atau ditulis sendiri, mis. `a*` dengan
+  Σ = {a, b})?
+- [ ] Nama state NFA hasil regex -> NFA (usul: q0, q1, ... menurut urutan
+  pembuatan, dengan state awal q0)
+- [ ] (f) Tampilan: CLI `ke-regex <file>` dan `dari-regex "<regex>" [hasil.fa]`;
+  web: tombol "NFA → regex" dan isian regex dengan tombol "Regex → NFA",
+  hasil NFA di tab baru (usul). Di mana pilihan gaya buku ditempatkan, dan
+  apa bawaannya?
+- [ ] (g) Tes: contoh dari kedua buku ditambah uji properti (bahasa regex
+  dan NFA sama) dengan pencocok regex pembanding yang terpisah (usul).
