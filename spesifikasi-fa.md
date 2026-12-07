@@ -507,7 +507,9 @@ hasilnya satu state. DFA satu state: sudah minimal.
 `<nama>-min.fa` di folder yang sama. Aturan lain sama dengan bagian 9.4
 (tidak menimpa file, hanya `.fa`/`.dfa`). CLI mencetak tampilan di atas.
 
-**Web**: tombol "Minimalkan DFA", hanya aktif di mode DFA. Tabel tampil di tab
+**Web**: tombol "Minimalkan DFA", hanya tampil di mode DFA (seperti pilihan
+"buang dead state"). Alasan di tabel pasangan ditulis satu bagian per baris
+(δ(p, a) = …, δ(q, a) = …, lalu "sudah ditandai"). Tabel tampil di tab
 asal, DFA hasil dibuka sebagai dokumen baru di tab browser baru (sama dengan
 hasil konversi, bagian 10). API: `/api/konversi` dengan `arah: "minimal"`.
 

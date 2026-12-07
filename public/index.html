@@ -55,12 +55,14 @@
 
       <button id="tombol-jalankan">Jalankan</button>
 
-      <!-- Tahap 6j: konversi NFA -> DFA atau DFA -> NFA (spesifikasi bagian 9 dan 10) -->
+      <!-- Tahap 6j: konversi NFA -> DFA atau DFA -> NFA (spesifikasi bagian 9 dan 10);
+           tahap 7c: minimalisasi DFA (bagian 9.5), hanya tampil di mode DFA -->
       <div class="aksi-konversi">
         <button type="button" id="tombol-konversi">Konversi NFA → DFA</button>
         <label id="label-buang-dead" class="sisi" hidden>
           <input type="checkbox" id="buang-dead-state"> buang dead state
         </label>
+        <button type="button" id="tombol-minimal" hidden>Minimalkan DFA</button>
       </div>
     </section>
 
@@ -99,7 +101,7 @@
       </p>
 
       <div id="bagian-konversi" hidden>
-        <h2>Konversi</h2>
+        <h2>Konversi dan minimalisasi</h2>
         <div id="hasil-konversi"></div>
       </div>
     </section>
@@ -113,6 +115,7 @@
   <script src="gambar.js"></script>
   <script src="animasi.js"></script>
   <script src="berkas.js"></script>
+  <script src="minimalisasi.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

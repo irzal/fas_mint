@@ -19,6 +19,7 @@ const tombolJadikanFa = document.getElementById('tombol-jadikan-fa');
 const tombolJadikanDfa = document.getElementById('tombol-jadikan-dfa');
 const tombolKonversi = document.getElementById('tombol-konversi');
 const labelBuangDead = document.getElementById('label-buang-dead');
+const tombolMinimal = document.getElementById('tombol-minimal');
 const centangBuangDead = document.getElementById('buang-dead-state');
 const bagianKonversi = document.getElementById('bagian-konversi');
 const hasilKonversi = document.getElementById('hasil-konversi');
@@ -128,6 +129,8 @@ function perbaruiWidget() {
   // Konversi sesuai jenis: NFA -> DFA untuk NFA, DFA -> NFA untuk DFA.
   tombolKonversi.textContent = dokumen.jenis === 'NFA' ? 'Konversi NFA → DFA' : 'Konversi DFA → NFA';
   labelBuangDead.hidden = dokumen.jenis !== 'DFA';
+  // Minimalisasi hanya untuk DFA (spesifikasi bagian 9.5).
+  tombolMinimal.hidden = dokumen.jenis !== 'DFA';
 }
 
 // Definisi atau jenis berubah: hasil simulasi dan tabel konversi tidak berlaku lagi.
@@ -677,7 +680,7 @@ let konversiBerlaku = false;
 function konversiKedaluwarsa() {
   if (!konversiBerlaku) return;
   konversiBerlaku = false;
-  ganti(hasilKonversi, kotak('netral', 'ℹ', 'Definisi atau jenis berubah. Tekan tombol konversi lagi.'));
+  ganti(hasilKonversi, kotak('netral', 'ℹ', 'Definisi atau jenis berubah. Tekan tombol konversi atau minimalisasi lagi.'));
 }
 
 // Tabel lebar dibungkus wadah yang bisa digulung ke samping, supaya halaman
@@ -771,8 +774,67 @@ function tampilkanKeNfa(h) {
   ganti(hasilKonversi, ...anak);
 }
 
-async function jalankanKonversi() {
-  const arah = dokumen.jenis === 'NFA' ? 'ke-dfa' : 'ke-nfa';
+// Minimalisasi DFA (spesifikasi bagian 9.5): langkah prosedur mark, tabel
+// pasangan, kelas ekuivalen, pemetaan, dan tabel transisi DFA minimal.
+// Teks langkah dan alasan dari public/minimalisasi.js, sama dengan CLI.
+function tampilkanMinimal(h, asal) {
+  const jumlahAsal = new Set(asal.states).size;
+  const anak = [
+    h.alreadyMinimal
+      ? kotak('ok', '✔', 'DFA sudah minimal: tidak ada state yang dibuang maupun digabung.')
+      : kotak('ok', '✔', `Minimalisasi DFA (Linz 2016, bagian 2.4): ${jumlahAsal} state menjadi ${h.table.length}.`),
+  ];
+  // Langkah 1-3: baris dengan tingkat 0 menjadi subjudul, sisanya daftar.
+  let daftar = null;
+  for (const b of Minimalisasi.barisLangkah(h)) {
+    if (b.tingkat === 0) {
+      anak.push(el('h3', b.teks));
+      daftar = null;
+    } else {
+      if (!daftar) {
+        daftar = el('ul', undefined, 'langkah-minimal');
+        anak.push(daftar);
+      }
+      daftar.appendChild(el('li', b.teks, b.tingkat === 2 ? 'partisi' : ''));
+    }
+  }
+  if (h.pairs.length > 0) {
+    anak.push(el('h3', 'Tabel pasangan'));
+    // Alasan ditulis satu bagian per baris (δ(p, a) = …, δ(q, a) = …,
+    // (…) sudah ditandai), supaya tidak terpotong di tengah notasi δ.
+    const baris = h.pairs.map((x) => {
+      const b = Minimalisasi.barisPasangan(x, asal.accept);
+      b[2] = Minimalisasi.bagianAlasan(x, asal.accept).join('\n');
+      return b;
+    });
+    // Pasangan yang tak dapat dibedakan ditebalkan: merekalah yang digabung.
+    const kelasSel = (i, j) => [j === 2 ? 'alasan' : 'utuh', h.pairs[i].markedAt === null ? 'baru' : ''].join(' ').trim();
+    anak.push(tabel(['Pasangan', 'Ditandai', 'Alasan', 'String pembeda'], baris, kelasSel));
+  }
+  anak.push(
+    el('h3', 'Langkah 4: kelas ekuivalen (tak dapat dibedakan)'),
+    el('p', Minimalisasi.teksPartisi(h.table.map((r) => r.states)), 'langkah0'),
+    el('h3', 'Pemetaan state'),
+    tabel(
+      ['State lama', 'State hasil'],
+      h.mapping.map((m) => [m.state, m.toName ?? '(dibuang: tak terjangkau)'])
+    ),
+    el('h3', 'Langkah 5: tabel transisi DFA minimal (→ state awal, * state akhir)'),
+    tabel(
+      ['State', ...h.dfa.alphabet],
+      h.table.map((r) => [
+        (r.isStart ? '→ ' : '') + (r.isAccept ? '* ' : '') + r.name,
+        ...r.transitions.map((t) => t.toName),
+      ])
+    ),
+    tombolBukaHasil(namaHasilKonversi('min'), h.text)
+  );
+  ganti(hasilKonversi, ...anak);
+}
+
+// arah: 'ke-dfa' atau 'ke-nfa' (tombol konversi, sesuai jenis) atau 'minimal'.
+async function jalankanKonversi(arah) {
+  const kata = arah === 'minimal' ? 'diminimalkan' : 'dikonversi';
   bagianKonversi.hidden = false;
   konversiBerlaku = true;
   try {
@@ -783,19 +845,26 @@ async function jalankanKonversi() {
     });
     const data = await res.json();
     if (data.error) {
-      umumkan(`Tidak bisa dikonversi: ${data.error}`);
-      return ganti(hasilKonversi, kotak('galat', '✖', 'Tidak bisa dikonversi:', [data.error]));
+      umumkan(`Tidak bisa ${kata}: ${data.error}`);
+      return ganti(hasilKonversi, kotak('galat', '✖', `Tidak bisa ${kata}:`, [data.error]));
     }
     if (data.errors.length > 0) {
-      umumkan(`Tidak dikonversi: bukan ${data.type} yang valid.`);
-      return ganti(hasilKonversi, kotak('galat', '✖', `Tidak dikonversi: bukan ${data.type} yang valid.`, data.errors));
+      umumkan(`Tidak ${kata}: bukan ${data.type} yang valid.`);
+      return ganti(hasilKonversi, kotak('galat', '✖', `Tidak ${kata}: bukan ${data.type} yang valid.`, data.errors));
     }
     if (arah === 'ke-dfa') {
       tampilkanKeDfa(data.hasil, data.automaton.start);
-      umumkan(`Konversi NFA ke DFA selesai: ${data.hasil.table.length} state DFA. Tabel ada di bagian Konversi.`);
-    } else {
+      umumkan(`Konversi NFA ke DFA selesai: ${data.hasil.table.length} state DFA. Tabel ada di bagian Konversi dan minimalisasi.`);
+    } else if (arah === 'ke-nfa') {
       tampilkanKeNfa(data.hasil);
-      umumkan('Konversi DFA ke NFA selesai. Tabel pemetaan ada di bagian Konversi.');
+      umumkan('Konversi DFA ke NFA selesai. Tabel pemetaan ada di bagian Konversi dan minimalisasi.');
+    } else {
+      tampilkanMinimal(data.hasil, data.automaton);
+      umumkan(
+        data.hasil.alreadyMinimal
+          ? 'Minimalisasi selesai: DFA sudah minimal. Tabel ada di bagian Konversi dan minimalisasi.'
+          : `Minimalisasi selesai: ${new Set(data.automaton.states).size} state menjadi ${data.hasil.table.length}. Tabel ada di bagian Konversi dan minimalisasi.`
+      );
     }
     bagianKonversi.scrollIntoView({ behavior: kurangiGerak.matches ? 'auto' : 'smooth', block: 'start' });
   } catch {
@@ -803,7 +872,8 @@ async function jalankanKonversi() {
   }
 }
 
-tombolKonversi.addEventListener('click', jalankanKonversi);
+tombolKonversi.addEventListener('click', () => jalankanKonversi(dokumen.jenis === 'NFA' ? 'ke-dfa' : 'ke-nfa'));
+tombolMinimal.addEventListener('click', () => jalankanKonversi('minimal'));
 centangBuangDead.addEventListener('change', konversiKedaluwarsa);
 
 // Tab baru yang dibuka oleh bukaDiTabBaru: ambil dokumen dari bagian # alamat.

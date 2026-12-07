@@ -19,8 +19,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { formatDariNama, periksaFa, jalankanFa, konversiFa } = require('./fas');
-// teksPohon dipakai bersama halaman web (fungsi murni, tanpa DOM).
+// teksPohon dan teks minimalisasi dipakai bersama halaman web (fungsi murni, tanpa DOM).
 const { teksPohon } = require('../public/animasi');
+const { teksPartisi, barisPasangan, barisLangkah } = require('../public/minimalisasi');
 
 const PEMAKAIAN = [
   'Pemakaian:',
@@ -289,75 +290,20 @@ function perintahKeNfa(file, fileHasil, buangDead, out, err) {
   return simpanHasil(tujuan, k.text, out, err) ? 0 : 1;
 }
 
-// Kelas/partisi untuk dibaca manusia: {q0}, {q1, q3}, {q2}
-const teksPartisi = (kelas) => kelas.map((k) => `{${k.join(', ')}}`).join(', ');
-
-// String pembeda: deretan simbol; kosong = λ (Linz memakai λ untuk string kosong).
-const teksPembeda = (w) => (w.length === 0 ? 'λ' : w.join(''));
-
-/**
- * Baris tabel pasangan (bagian 9.5): pasangan, kapan ditandai, alasan,
- * string pembeda.
- * @param {import("./minimizer").Pasangan} x
- * @param {Set<string>} F
- * @returns {string[]}
- */
-function barisPasangan(x, F) {
-  const pasangan = `(${x.p}, ${x.q})`;
-  if (x.markedAt === null) return [pasangan, '-', 'tak dapat dibedakan', '-'];
-  if (x.markedAt === 0) {
-    // Langkah 2: satu state ∈ F, yang lain ∉ F.
-    const [masuk, keluar] = F.has(x.p) ? [x.p, x.q] : [x.q, x.p];
-    return [pasangan, 'langkah 2', `${masuk} ∈ F, ${keluar} ∉ F`, 'λ'];
-  }
-  const r = x.reason;
-  return [
-    pasangan,
-    `putaran ${x.markedAt}`,
-    `δ(${x.p}, ${r.symbol}) = ${r.pa}, δ(${x.q}, ${r.symbol}) = ${r.qa}, (${r.pa}, ${r.qa}) sudah ditandai`,
-    teksPembeda(x.witness),
-  ];
-}
-
 function perintahMinimal(file, fileHasil, out, err) {
   const tujuan = fileHasil || namaHasilBawaan(file, 'min');
   if (hasilSudahAda(tujuan, err)) return 1;
   const konversi = konversiDariFile(file, 'minimal', {}, out, err);
   if (!konversi) return 1;
   const k = konversi.hasil;
-  const F = new Set(konversi.automaton.accept);
 
   out('Minimalisasi DFA (Linz 2016, bagian 2.4: prosedur mark dan reduce)');
   out('');
-  out(
-    k.removedStates.length > 0
-      ? `Langkah 1: buang state tak terjangkau: ${k.removedStates.join(', ')}`
-      : 'Langkah 1: buang state tak terjangkau: tidak ada'
-  );
-  out('Langkah 2: tandai pasangan dengan satu state ∈ F dan yang lain ∉ F');
-  out(`  Partisi: ${teksPartisi(k.initialPartition)}`);
-  out('Langkah 3: putaran penandaan');
-  if (k.passes.length === 0) {
-    // Σ kosong tidak perlu pesan sendiri: tanpa simbol hanya q₀ yang
-    // terjangkau, jadi tinggal satu state.
-    out(
-      k.pairs.length === 0
-        ? '  tidak ada putaran (hanya satu state)'
-        : '  tidak ada putaran (semua pasangan sudah ditandai)'
-    );
-  }
-  for (const p of k.passes) {
-    if (p.marked.length === 0) {
-      out(`  Putaran ${p.number}: tidak ada tanda baru, selesai`);
-    } else {
-      out(`  Putaran ${p.number}: ditandai ${p.marked.map((x) => `(${x.p}, ${x.q})`).join(', ')}`);
-      out(`    Partisi: ${teksPartisi(p.partition)}`);
-    }
-  }
+  for (const b of barisLangkah(k)) out('  '.repeat(b.tingkat) + b.teks);
   out('');
   if (k.pairs.length > 0) {
     out('Tabel pasangan:');
-    const baris = k.pairs.map((x) => barisPasangan(x, F));
+    const baris = k.pairs.map((x) => barisPasangan(x, konversi.automaton.accept));
     for (const b of tabelTeks(['Pasangan', 'Ditandai', 'Alasan', 'String pembeda'], baris)) out(b);
     out('');
   }

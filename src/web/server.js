@@ -188,10 +188,11 @@ async function analisisDfa(req, res) {
   kirimJson(res, 200, { ...h, dfa: h.automaton });
 }
 
-// POST /api/konversi  body: { "teks": "<isi file>", "arah": "ke-dfa"|"ke-nfa",
+// POST /api/konversi  body: { "teks": "<isi file>", "arah": "ke-dfa"|"ke-nfa"|"minimal",
 //   "format"?: "fa"|"dfa", "type"?: "DFA"|"NFA", "buangDeadState"?: true|false }
-// 200: { type, errors, hasil }  (hasil null jika automata belum valid; untuk
-//      ke-dfa berbentuk hasil nfaToDfa, untuk ke-nfa hasil dfaToNfa)
+// 200: { type, errors, automaton, hasil }  (hasil null jika automata belum
+//      valid; untuk ke-dfa berbentuk hasil nfaToDfa, untuk ke-nfa hasil
+//      dfaToNfa, untuk minimal hasil minimizeDfa; buangDeadState hanya untuk ke-nfa)
 // 400: { error }  (sintaks salah, arah tidak dikenal, jenis tidak sesuai arah,
 //      atau konversi gagal)
 async function konversi(req, res) {
